@@ -91,7 +91,7 @@ function normalizeDescription(description) {
   return text.trim();
 }
 
-export async function createPinFromResolved(resolved, { dryRun = false, preferUrl = false } = {}) {
+export async function createPinFromResolved(resolved, { dryRun = false, preferUrl = false, appendRecipeCta = true } = {}) {
   const {
     boardId,
     boardName,
@@ -101,7 +101,7 @@ export async function createPinFromResolved(resolved, { dryRun = false, preferUr
     localImage,
     altText,
   } = resolved;
-  const description = normalizeDescription(resolved.description);
+  const description = appendRecipeCta ? normalizeDescription(resolved.description) : String(resolved.description || "").trim();
 
   if (!boardId) {
     const err = new Error(

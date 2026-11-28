@@ -11,7 +11,7 @@ The user approved the All-Clad brownie example and requested one product-in-use 
 - Use the exact product's existing photograph as the image reference. Show it recognizably in use for the paired recipe.
 - Create a dedicated 9:16 image, 1080x1920 JPG. Include recipe title, product name, GrandmaRecipe.com and a readable AI-generated illustration label.
 - The title and description must connect the actual product to the recipe. Do not imply hands-on testing or brand endorsement.
-- Start the description with #ad, include an affiliate disclosure, and end with `Get the full recipe on Grandma Recipe.`
+- Start the description with #ad. The user requested removing `Affiliate links: I may earn a commission from qualifying purchases.` and `Get the full recipe on Grandma Recipe.` from Amazon product pin descriptions, including the existing live sample. Do not append them automatically. Keep the ordinary recipe-pin workflow unchanged.
 - Link to the recipe page, where the matching Amazon affiliate link appears. No prices, ratings, pork or alcohol.
 - Keep the existing publish-on-release and old-recipe catch-up schedules intact.
 - Product pins have their own `pinterest-product-pins/` packs, public mirrors, queue and posted log. Limit to one product pin per Casablanca calendar day.

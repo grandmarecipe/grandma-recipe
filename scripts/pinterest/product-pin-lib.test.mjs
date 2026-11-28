@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {localDay, productKey, selectCandidate, excludePreviouslyPosted, excludePostedProducts, loadCandidates, loadRecipeAliases, pinMetadata, imagePrompt} from './product-pin-lib.mjs';
 import {refreshProductHistory} from './product-history.mjs';
+import {createPinFromResolved} from './create-pin.mjs';
 
 test('daily limits follow Casablanca dates at midnight', () => {
   assert.equal(localDay(new Date('2026-11-28T23:30:00Z')), '2026-11-29');
@@ -19,6 +20,13 @@ test('a posted product pin blocks another that day, while old recipe pins do not
 test('campaign identity changes with product, not copy edits', () => {
   assert.equal(productKey('brownies', 'https://link.amazon/a'), productKey('brownies', 'https://link.amazon/a'));
   assert.notEqual(productKey('brownies', 'https://link.amazon/a'), productKey('brownies', 'https://link.amazon/b'));
+});
+test('product publishing preserves the requested copy while ordinary pins retain their existing CTA', async () => {
+  const pin = {boardId: '1', title: 'Brownies + baking pan', description: '#ad | Brownies with a square baking pan.', link: 'https://www.grandmarecipe.com/chocolate-brownies/', imageUrl: 'https://example.com/pin.jpg'};
+  const product = await createPinFromResolved(pin, {dryRun: true, appendRecipeCta: false});
+  assert.equal(product.description, pin.description);
+  const ordinary = await createPinFromResolved(pin, {dryRun: true});
+  assert(ordinary.description.endsWith('Get the full recipe on Grandma Recipe.'));
 });
 test('product pins allow previously pinned recipes but block repeat product campaigns, including renamed URLs', () => {
   const candidate = (slug, url) => ({slug, key: productKey(slug, url), product: {affiliateUrl: url}});
@@ -68,7 +76,8 @@ test('catalog excludes future recipes, unsuitable ingredients, hubs and missing 
     assert(meta.title.length <= 100);
     assert(meta.description.length <= 500);
     assert(meta.description.startsWith('#ad'));
-    assert(meta.description.endsWith('Get the full recipe on Grandma Recipe.'));
+    assert(!meta.description.includes('Affiliate links:'));
+    assert(!meta.description.includes('Get the full recipe on Grandma Recipe.'));
     assert.equal(meta.link, 'https://www.grandmarecipe.com/brownies/');
     assert.equal(meta.boardId, '1137229412095780952');
     assert(imagePrompt(candidates[0]).includes('EXACT featured product'));

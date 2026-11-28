@@ -70,7 +70,7 @@ export function pinMetadata(item) {
   return {
     boardName, boardId,
     title: `${recipeTitle} + ${shorten(item.product.title, 100 - recipeTitle.length - 3)}`,
-    description: `#ad | Discover ${shorten(item.recipe.title, 70)} with ${shorten(item.product.title, 110)} as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link. Affiliate links: I may earn a commission from qualifying purchases. Get the full recipe on Grandma Recipe.`,
+    description: `#ad | Discover ${shorten(item.recipe.title, 70)} with ${shorten(item.product.title, 110)} as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.`,
     link: `https://www.grandmarecipe.com/${item.slug}/`,
     altText: shorten(`AI-generated illustration showing ${item.product.title} in use for ${item.recipe.title}.`, 500),
   };

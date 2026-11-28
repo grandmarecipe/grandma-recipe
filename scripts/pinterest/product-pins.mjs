@@ -52,7 +52,7 @@ async function main() {
   fs.mkdirSync(mirror, {recursive: true});
   for (const file of ['UPLOAD.txt', imageName]) fs.copyFileSync(path.join(pack, file), path.join(mirror, file));
   await getAccessToken({refresh: true});
-  const created = await createPinFromResolved({...metadata, localImage: imageFile});
+  const created = await createPinFromResolved({...metadata, localImage: imageFile}, {appendRecipeCta: false});
   posted.pins.push({key: item.key, day: today, slug: item.slug, product: item.product.title, affiliateUrl: item.product.affiliateUrl, pinId: created.id, pinUrl: created.url, link: metadata.link, postedAt: new Date().toISOString()});
   save('.posted.json', posted);
   console.log(`Product pin published: ${created.url}`);
