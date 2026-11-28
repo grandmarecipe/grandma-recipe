@@ -20,16 +20,17 @@ export function AmazonAffiliateProduct({
   return (
     <aside
       id={getAmazonProductAnchorId(product)}
-      className="@container scroll-mt-36 rounded-2xl border border-border bg-[#fffdf9] p-4 sm:p-5"
+      className="@container scroll-mt-36 rounded-2xl border border-[#e5c9a3] bg-[#fffaf1] p-5 shadow-[0_3px_14px_rgba(99,63,25,0.07)] target:ring-2 target:ring-[#dba86a]/50 sm:p-6"
       aria-label={`Shop ${product.title} on Amazon`}
     >
-      <div className="flex flex-col gap-4 @[28rem]:flex-row @[28rem]:items-center">
-        <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white @[28rem]:mx-0">
+      <div className="flex flex-col gap-5 @[28rem]:flex-row @[28rem]:items-center @[28rem]:gap-6">
+        <div className="mx-auto flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#f0e1cc] bg-white @[28rem]:mx-0 @[28rem]:h-44 @[28rem]:w-44">
           <Image
             src={product.imageSrc}
             alt={product.imageAlt}
-            width={112}
-            height={112}
+            width={176}
+            height={176}
+            sizes="(max-width: 639px) 144px, 176px"
             className="h-full w-full object-contain"
           />
         </div>
@@ -38,11 +39,11 @@ export function AmazonAffiliateProduct({
           <p className="text-xs font-semibold tracking-wide text-accent uppercase">
             Kitchen pick
           </p>
-          <p className="mt-1 font-serif text-lg leading-snug text-foreground">
+          <p className="mt-1 font-serif text-xl leading-snug text-foreground @[28rem]:text-[22px]">
             {product.title}
           </p>
           {product.blurb ? (
-            <p className="mt-1 text-sm leading-relaxed text-muted">
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">
               {product.blurb}
             </p>
           ) : null}
@@ -51,7 +52,7 @@ export function AmazonAffiliateProduct({
             target="_blank"
             rel="nofollow sponsored noopener noreferrer"
             aria-label="View on Amazon"
-            className="mt-3 inline-flex h-12 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#FCD200] bg-[#FFD814] px-5 shadow-sm transition hover:bg-[#F7CA00]"
+            className="mt-4 inline-flex h-[52px] max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#FCD200] bg-[#FFD814] px-6 shadow-sm transition hover:bg-[#F7CA00] hover:shadow-md"
           >
             <span className="text-[19px] font-semibold leading-none tracking-tight !text-[#0F1111]">
               View on
