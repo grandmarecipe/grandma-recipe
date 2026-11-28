@@ -12,7 +12,7 @@ The user approved the All-Clad brownie example and requested one product-in-use 
 - Create a dedicated 9:16 image, 1080x1920 JPG. Include recipe title, product name, GrandmaRecipe.com and a readable AI-generated illustration label.
 - The title and description must connect the actual product to the recipe. Do not imply hands-on testing or brand endorsement.
 - Start the description with #ad. The user requested removing `Affiliate links: I may earn a commission from qualifying purchases.` and `Get the full recipe on Grandma Recipe.` from Amazon product pin descriptions, including the existing live sample. Do not append them automatically. Keep the ordinary recipe-pin workflow unchanged.
-- Link to the recipe page, where the matching Amazon affiliate link appears. No prices, ratings, pork or alcohol.
+- Link directly to the matching product card inside the recipe using `getAmazonProductRecipeLink` from `src/lib/amazon-product-links.mjs`. Every current and future product card gets its stable ID automatically from the shared `getAmazonProductAnchorId` helper. Do not manually invent or store a separate anchor. Confirm both the affiliate URL and anchor exist on the live recipe before posting. No prices, ratings, pork or alcohol.
 - Keep the existing publish-on-release and old-recipe catch-up schedules intact.
 - Product pins have their own `pinterest-product-pins/` packs, public mirrors, queue and posted log. Limit to one product pin per Casablanca calendar day.
 - The user clarified on November 28 that previously pinned articles SHOULD get these new Amazon product-in-use pins too. Ordinary recipe pin history does not exclude a recipe from the product campaign.

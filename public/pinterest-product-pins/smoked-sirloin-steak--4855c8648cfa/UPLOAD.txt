@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Smoked Sirloin Steak with MEATER Pro Duo Wireless Meat Thermometer, 2 Probes as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/smoked-sirloin-steak/
+https://www.grandmarecipe.com/smoked-sirloin-steak/#amazon-product-be01a353
 
 ALT TEXT
 AI-generated illustration showing MEATER Pro Duo Wireless Meat Thermometer, 2 Probes in use for Smoked Sirloin Steak.

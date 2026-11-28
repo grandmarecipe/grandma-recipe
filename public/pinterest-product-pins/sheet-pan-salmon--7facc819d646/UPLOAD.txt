@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Sheet Pan Salmon with ThermoWorks Thermapen ONE Instant-Read Thermometer (Cayenne Red) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/sheet-pan-salmon/
+https://www.grandmarecipe.com/sheet-pan-salmon/#amazon-product-1991fcf2
 
 ALT TEXT
 AI-generated illustration showing ThermoWorks Thermapen ONE Instant-Read Thermometer (Cayenne Red) in use for Sheet Pan Salmon.

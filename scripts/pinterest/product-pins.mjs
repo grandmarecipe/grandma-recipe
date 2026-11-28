@@ -41,7 +41,9 @@ async function main() {
   }
   // Confirm the product is still present on the published recipe before posting.
   const live = await fetch(metadata.link, {signal: AbortSignal.timeout(45000)});
-  if (!live.ok || !(await live.text()).includes(item.product.affiliateUrl)) throw new Error('Selected product is not present on the live recipe; no pin created.');
+  const html = await live.text();
+  const anchor = new URL(metadata.link).hash.slice(1);
+  if (!live.ok || !html.includes(item.product.affiliateUrl) || !html.includes(`id="${anchor}"`)) throw new Error('Selected product or its anchor is not present on the live recipe; no pin created.');
   const pack = path.join(directory, item.key);
   const imageName = 'product-pin.jpg';
   const imageFile = path.join(pack, imageName);

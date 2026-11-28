@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Easy Vegetable Pasta Bake with Le Creuset Cast Iron Rectangular Roaster (5.25 qt, Cerise) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/easy-vegetable-pasta-bake/
+https://www.grandmarecipe.com/easy-vegetable-pasta-bake/#amazon-product-376a33dd
 
 ALT TEXT
 AI-generated illustration showing Le Creuset Cast Iron Rectangular Roaster (5.25 qt, Cerise) in use for Easy Vegetable Pasta Bake.

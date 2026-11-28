@@ -1,6 +1,11 @@
+"use client";
+
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { AmazonAffiliateProduct as AmazonAffiliateProductData } from "@/lib/amazon-affiliates";
+import { getAmazonProductAnchorId } from "@/lib/amazon-product-links.mjs";
+import { getStickyScrollOffset } from "@/lib/scroll-to-anchor";
 
 interface AmazonAffiliateProductProps {
   product: AmazonAffiliateProductData;
@@ -14,7 +19,8 @@ export function AmazonAffiliateProduct({
 }: AmazonAffiliateProductProps) {
   return (
     <aside
-      className="@container rounded-2xl border border-border bg-[#fffdf9] p-4 sm:p-5"
+      id={getAmazonProductAnchorId(product)}
+      className="@container scroll-mt-36 rounded-2xl border border-border bg-[#fffdf9] p-4 sm:p-5"
       aria-label={`Shop ${product.title} on Amazon`}
     >
       <div className="flex flex-col gap-4 @[28rem]:flex-row @[28rem]:items-center">
@@ -92,6 +98,27 @@ export function AmazonAffiliateProductList({
   products,
   className = "mt-4 space-y-3",
 }: AmazonAffiliateProductListProps) {
+  const anchorIds = products.map(getAmazonProductAnchorId).join(" ");
+
+  useEffect(() => {
+    // Reapply product fragments after hydration, when the full article layout is
+    // available. Native pre-hydration scrolling can miss later cards on hubs.
+    const landOnProduct = () => {
+      const id = window.location.hash.slice(1);
+      if (!id || !anchorIds.split(" ").includes(id)) return;
+      const element = document.getElementById(id);
+      if (!element) return;
+      const top = element.getBoundingClientRect().top + window.scrollY - getStickyScrollOffset();
+      window.scrollTo({ top, behavior: "instant" });
+    };
+    const frame = window.requestAnimationFrame(landOnProduct);
+    window.addEventListener("hashchange", landOnProduct);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", landOnProduct);
+    };
+  }, [anchorIds]);
+
   if (products.length === 0) return null;
 
   return (

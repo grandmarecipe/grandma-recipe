@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Pho Ha Noi with Cooks Standard Professional 20-Qt Stainless Steel Stockpot with Lid as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/pho-ha-noi/
+https://www.grandmarecipe.com/pho-ha-noi/#amazon-product-657f22d7
 
 ALT TEXT
 AI-generated illustration showing Cooks Standard Professional 20-Qt Stainless Steel Stockpot with Lid in use for Pho Ha Noi.

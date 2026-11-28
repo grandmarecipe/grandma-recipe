@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Iced Peppermint Latte with De’Longhi Rivelia Automatic Espresso Machine (White) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/iced-peppermint-latte/
+https://www.grandmarecipe.com/iced-peppermint-latte/#amazon-product-9b121839
 
 ALT TEXT
 AI-generated illustration showing De’Longhi Rivelia Automatic Espresso Machine (White) in use for Iced Peppermint Latte.

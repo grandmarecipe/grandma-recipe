@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Chocolate Mousse with SMEG SMF04 Classico Stand Mixer (5 qt, Black) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/chocolate-mousse/
+https://www.grandmarecipe.com/chocolate-mousse/#amazon-product-91cadc93
 
 ALT TEXT
 AI-generated illustration showing SMEG SMF04 Classico Stand Mixer (5 qt, Black) in use for Chocolate Mousse.

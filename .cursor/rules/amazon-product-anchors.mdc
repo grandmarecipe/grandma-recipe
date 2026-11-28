@@ -1,0 +1,11 @@
+---
+description: Stable deep links for all current and future Amazon product cards
+alwaysApply: true
+---
+
+# Amazon product anchors
+
+- Every Amazon product card, on recipes, guides, hubs and category pages, must render the ID from `getAmazonProductAnchorId` in `src/lib/amazon-product-links.mjs` and retain `scroll-mt-36` so the header does not cover it.
+- New entries in `src/lib/amazon-affiliates.ts` get their anchor automatically through `AmazonAffiliateProduct`; no manual ID field is required.
+- Use `getAmazonProductRecipeLink` when sharing a recipe link intended to land at a specific product. The anchor points to the product card; the card's Amazon button retains the original affiliate URL.
+- Keep anchors stable when changing product copy or reordering cards. Do not replace the shared identity algorithm without preserving old anchors.

@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Teriyaki Noodles Recipe with Cuisinart 12-Inch Stainless Steel Stir-Fry Wok with Lid, 726-30SD as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/teriyaki-noodles-recipe/
+https://www.grandmarecipe.com/teriyaki-noodles-recipe/#amazon-product-b04b05af
 
 ALT TEXT
 AI-generated illustration showing Cuisinart 12-Inch Stainless Steel Stir-Fry Wok with Lid, 726-30SD in use for Teriyaki Noodles Recipe.

@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Roasted Squash with Shun Classic Chef’s Knife (8 in) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/roasted-squash/
+https://www.grandmarecipe.com/roasted-squash/#amazon-product-6d696c6b
 
 ALT TEXT
 AI-generated illustration showing Shun Classic Chef’s Knife (8 in) in use for Roasted Squash.

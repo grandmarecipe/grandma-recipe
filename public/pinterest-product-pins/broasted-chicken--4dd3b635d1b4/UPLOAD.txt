@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Broasted-Style Chicken with TempPro TP19H Instant-Read Thermometer as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/broasted-chicken/
+https://www.grandmarecipe.com/broasted-chicken/#amazon-product-3b8d57c4
 
 ALT TEXT
 AI-generated illustration showing TempPro TP19H Instant-Read Thermometer in use for Broasted-Style Chicken.

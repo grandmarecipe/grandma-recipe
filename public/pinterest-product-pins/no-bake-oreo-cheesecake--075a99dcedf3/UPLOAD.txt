@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover No Bake Oreo Cheesecake with Cuisinart Food Processor (14 cups, DFP-14BCNY) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/no-bake-oreo-cheesecake/
+https://www.grandmarecipe.com/no-bake-oreo-cheesecake/#amazon-product-042af043
 
 ALT TEXT
 AI-generated illustration showing Cuisinart Food Processor (14 cups, DFP-14BCNY) in use for No Bake Oreo Cheesecake.

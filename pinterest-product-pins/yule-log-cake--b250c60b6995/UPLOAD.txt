@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Yule Log Cake with KitchenAid Nonstick Baking Sheet (10 × 15 in) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/yule-log-cake/
+https://www.grandmarecipe.com/yule-log-cake/#amazon-product-f36af70e
 
 ALT TEXT
 AI-generated illustration showing KitchenAid Nonstick Baking Sheet (10 × 15 in) in use for Yule Log Cake.

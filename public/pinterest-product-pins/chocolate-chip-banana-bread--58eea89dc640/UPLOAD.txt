@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Chocolate Chip Banana Bread with USA Pan Nonstick Loaf Pan (1 lb) as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/chocolate-chip-banana-bread/
+https://www.grandmarecipe.com/chocolate-chip-banana-bread/#amazon-product-aac0b86b
 
 ALT TEXT
 AI-generated illustration showing USA Pan Nonstick Loaf Pan (1 lb) in use for Chocolate Chip Banana Bread.

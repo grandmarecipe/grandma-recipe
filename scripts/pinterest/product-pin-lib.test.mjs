@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {localDay, productKey, selectCandidate, excludePreviouslyPosted, excludePostedProducts, loadCandidates, loadRecipeAliases, pinMetadata, imagePrompt} from './product-pin-lib.mjs';
 import {refreshProductHistory} from './product-history.mjs';
 import {createPinFromResolved} from './create-pin.mjs';
+import {getAmazonProductAnchorId, getAmazonProductRecipeLink} from '../../src/lib/amazon-product-links.mjs';
 
 test('daily limits follow Casablanca dates at midnight', () => {
   assert.equal(localDay(new Date('2026-11-28T23:30:00Z')), '2026-11-29');
@@ -20,6 +21,15 @@ test('a posted product pin blocks another that day, while old recipe pins do not
 test('campaign identity changes with product, not copy edits', () => {
   assert.equal(productKey('brownies', 'https://link.amazon/a'), productKey('brownies', 'https://link.amazon/a'));
   assert.notEqual(productKey('brownies', 'https://link.amazon/a'), productKey('brownies', 'https://link.amazon/b'));
+});
+test('product deep links keep their target after title edits and distinguish products on the same recipe', () => {
+  const pan = {title: 'Pan', affiliateUrl: 'https://link.amazon/pan'};
+  const mixer = {title: 'Mixer', affiliateUrl: 'https://link.amazon/mixer'};
+  assert.equal(getAmazonProductAnchorId(pan), getAmazonProductAnchorId({...pan, title: 'Renamed pan'}));
+  assert.notEqual(getAmazonProductAnchorId(pan), getAmazonProductAnchorId(mixer));
+  const link = new URL(getAmazonProductRecipeLink('brownies', pan));
+  assert.equal(link.pathname, '/brownies/');
+  assert.equal(link.hash, '#' + getAmazonProductAnchorId(pan));
 });
 test('product publishing preserves the requested copy while ordinary pins retain their existing CTA', async () => {
   const pin = {boardId: '1', title: 'Brownies + baking pan', description: '#ad | Brownies with a square baking pan.', link: 'https://www.grandmarecipe.com/chocolate-brownies/', imageUrl: 'https://example.com/pin.jpg'};
@@ -78,7 +88,7 @@ test('catalog excludes future recipes, unsuitable ingredients, hubs and missing 
     assert(meta.description.startsWith('#ad'));
     assert(!meta.description.includes('Affiliate links:'));
     assert(!meta.description.includes('Get the full recipe on Grandma Recipe.'));
-    assert.equal(meta.link, 'https://www.grandmarecipe.com/brownies/');
+    assert.equal(meta.link, getAmazonProductRecipeLink('brownies', product));
     assert.equal(meta.boardId, '1137229412095780952');
     assert(imagePrompt(candidates[0]).includes('EXACT featured product'));
   } finally {rmSync(root, {recursive: true, force: true});}

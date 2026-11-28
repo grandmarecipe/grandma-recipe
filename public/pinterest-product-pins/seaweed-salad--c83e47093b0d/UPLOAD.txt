@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Seaweed Salad with OXO Good Grips Stainless Steel 6.34-Qt Salad Spinner as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/seaweed-salad/
+https://www.grandmarecipe.com/seaweed-salad/#amazon-product-4b4f8ad8
 
 ALT TEXT
 AI-generated illustration showing OXO Good Grips Stainless Steel 6.34-Qt Salad Spinner in use for Seaweed Salad.

@@ -14,7 +14,7 @@ DESCRIPTION
 #ad | Discover Vegan Mashed Potatoes with OXO Good Grips Stainless Steel Potato Ricer as the featured kitchen pick. Open the recipe for ingredients, cooking directions and the Amazon product link.
 
 DESTINATION LINK
-https://www.grandmarecipe.com/vegan-mashed-potatoes/
+https://www.grandmarecipe.com/vegan-mashed-potatoes/#amazon-product-3cdf0274
 
 ALT TEXT
 AI-generated illustration showing OXO Good Grips Stainless Steel Potato Ricer in use for Vegan Mashed Potatoes.
