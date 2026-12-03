@@ -4,13 +4,15 @@ import { Fragment, useEffect, useState } from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { useAdminAuth } from "@/components/admin/AdminProviders";
+import { AmazonClickHistory } from "@/components/admin/AmazonClickHistory";
+import { AMAZON_STATS_TIME_ZONE } from "@/lib/amazon-click-time";
 
 const number = new Intl.NumberFormat("en-US");
 const date = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short",
+  timeZone: AMAZON_STATS_TIME_ZONE, dateStyle: "medium", timeStyle: "short",
 });
 const calendarDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit",
+  timeZone: AMAZON_STATS_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
 });
 const buttonClass = "rounded-full border border-[#b89b79] px-4 py-2 text-sm font-semibold text-[#8b1a1a] disabled:opacity-60";
 
@@ -72,6 +74,7 @@ export default function AmazonStatsPage() {
         {summary?.firstClickAt ? ` Tracking since ${date.format(summary.firstClickAt)}.` : " Counts begin with new clicks after this tracker is enabled; earlier clicks are not imported."}
         <span className="mt-1 block">Dates use Casablanca time. Today and the last 7 days apply to the summary cards; product totals below are all time.</span>
       </div>
+      {token ? <AmazonClickHistory token={token} /> : null}
       <section aria-labelledby="product-stats-heading" className="overflow-hidden rounded-2xl border border-[#d4bda2] bg-white">
         <div className="border-b border-[#e5d8c8] px-4 py-4 sm:px-6">
           <h2 id="product-stats-heading" className="font-serif text-xl text-[#8b1a1a]">Most-clicked products</h2>

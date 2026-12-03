@@ -58,6 +58,17 @@ const imageAssetsBundle = v.object({
 });
 
 export default defineSchema({
+  /** Anonymous click history for date/time reporting; no visitor identifiers. */
+  amazonClickEvents: defineTable({
+    productId: v.string(),
+    productTitle: v.string(),
+    path: v.string(),
+    day: v.string(),
+    clickedAt: v.number(),
+  })
+    .index("by_clickedAt", ["clickedAt"])
+    .index("by_day_and_clickedAt", ["day", "clickedAt"]),
+
   /** Aggregate outbound clicks only; no visitor identity or browsing history. */
   amazonClickStats: defineTable({
     scope: v.union(v.literal("all"), v.literal("day"), v.literal("product"), v.literal("page")),
