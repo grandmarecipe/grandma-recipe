@@ -1,4 +1,5 @@
 import type { CategorySlug } from "@/lib/types";
+import { getAmazonProductAnchorId } from "@/lib/amazon-product-links.mjs";
 
 export interface AmazonAffiliateProduct {
   /** Matches recipe / pillar page slug(s). */
@@ -3714,7 +3715,7 @@ export function buildAmazonAffiliateSoftCtaHtml(
   const href = escapeHtmlAttr(product.affiliateUrl);
   const text = escapeHtmlText(line);
 
-  return `<p class="amazon-soft-cta not-prose my-4 text-base leading-relaxed text-[#6b5b4f]"><span>${text}</span> <a href="${href}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="font-semibold text-accent transition hover:text-accent-dark">View on Amazon</a></p>`;
+  return `<p class="amazon-soft-cta not-prose my-4 text-base leading-relaxed text-[#6b5b4f]"><span>${text}</span> <a href="${href}" data-amazon-product-link data-product-id="${getAmazonProductAnchorId(product)}" data-product-title="${escapeHtmlAttr(product.title)}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="font-semibold text-accent transition hover:text-accent-dark">View on Amazon</a></p>`;
 }
 
 /**

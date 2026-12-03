@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/types";
+import { CookiePreferencesButton } from "./CookieConsent";
 
 const footerLinks = [
   { href: "/about-us/", label: "About Us" },
@@ -95,6 +96,7 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li><CookiePreferencesButton /></li>
             </ul>
           </div>
         </div>

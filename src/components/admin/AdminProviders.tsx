@@ -2,8 +2,9 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
+import { ADMIN_SESSION_EVENT, ADMIN_SESSION_STORAGE_KEY } from "@/lib/admin-session";
 
-const STORAGE_KEY = "grandma-admin-session";
+const STORAGE_KEY = ADMIN_SESSION_STORAGE_KEY;
 
 type AdminAuthState = {
   token: string | null;
@@ -48,11 +49,13 @@ export function AdminProviders({ children }: { children: React.ReactNode }) {
   function setSession(session: { token: string; email: string } | null) {
     if (!session) {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.dispatchEvent(new Event(ADMIN_SESSION_EVENT));
       setToken(null);
       setEmail(null);
       return;
     }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    window.dispatchEvent(new Event(ADMIN_SESSION_EVENT));
     setToken(session.token);
     setEmail(session.email);
   }

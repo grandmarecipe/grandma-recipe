@@ -10,6 +10,12 @@ import {
   type CookieConsentPreferences,
 } from "@/lib/cookie-consent";
 
+const OPEN_COOKIE_PREFERENCES = "grandma-open-cookie-preferences";
+
+export function CookiePreferencesButton() {
+  return <button type="button" className="text-muted transition hover:text-accent" onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_PREFERENCES))}>Cookie preferences</button>;
+}
+
 /**
  * Compact bottom-sheet cookie banner. Delayed slightly so LCP can paint
  * before the overlay appears (helps mobile PageSpeed lab tests).
@@ -21,10 +27,19 @@ export function CookieConsent() {
   const [advertising, setAdvertising] = useState(false);
 
   useEffect(() => {
-    if (getStoredConsent()) return;
-
-    const timer = window.setTimeout(() => setVisible(true), 1800);
-    return () => window.clearTimeout(timer);
+    function openPreferences() {
+      const preferences = getStoredConsent();
+      setAnalytics(preferences?.analytics ?? false);
+      setAdvertising(preferences?.advertising ?? false);
+      setShowCustomise(true);
+      setVisible(true);
+    }
+    window.addEventListener(OPEN_COOKIE_PREFERENCES, openPreferences);
+    const timer = getStoredConsent() ? null : window.setTimeout(() => setVisible(true), 1800);
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener(OPEN_COOKIE_PREFERENCES, openPreferences);
+    };
   }, []);
 
   function applyConsent(preferences: CookieConsentPreferences) {
@@ -80,7 +95,7 @@ export function CookieConsent() {
           id="cookie-consent-description"
           className="mt-2 text-sm leading-relaxed text-muted"
         >
-          We use cookies for the site, optional analytics, and ads. See our{" "}
+          We use cookies for the site, optional analytics and session replays, and ads. See our{" "}
           <Link href="/privacy-policy/" className="text-accent underline">
             Privacy Policy
           </Link>
@@ -100,7 +115,7 @@ export function CookieConsent() {
 
             <label className="flex items-start justify-between gap-4">
               <span className="block text-sm font-semibold text-foreground">
-                Analytics
+                Analytics &amp; session replay
               </span>
               <input
                 type="checkbox"

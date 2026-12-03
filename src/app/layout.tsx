@@ -7,6 +7,7 @@ import { AdSenseLoader } from "@/components/AdSenseLoader";
 import { CookieConsent } from "@/components/CookieConsent";
 import { GoogleTagManager } from "@/components/GoogleTagManager";
 import { GtmPageView } from "@/components/GtmPageView";
+import { StatsigAnalytics } from "@/components/StatsigAnalytics";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
@@ -79,6 +80,7 @@ export default function RootLayout({
         <GoogleTagManager />
         <Suspense fallback={null}>
           <GtmPageView />
+          <StatsigAnalytics />
         </Suspense>
         <AdSenseLoader />
         <JsonLd

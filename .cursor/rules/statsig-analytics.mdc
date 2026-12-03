@@ -1,0 +1,14 @@
+---
+description: Visitor-only Statsig session replay, consent, and Amazon product analytics
+alwaysApply: true
+---
+
+# Statsig visitor analytics
+
+- The user explicitly requested replay of public visitor activity, excluding admin pages AND any browser with a stored admin session, including public recipe pages while signed in.
+- Configure only the public `NEXT_PUBLIC_STATSIG_CLIENT_KEY`; never put a Statsig Server Secret or Console key into browser code.
+- Load Statsig only after current analytics/session-replay consent and only outside `/admin` and `/api`. Keep consent version 2 (the replay-aware banner); previous analytics-only consent does not enable replays.
+- Use the `grandma-admin-session` presence check before initialization and before all events. React to same-tab admin-session changes, cross-tab storage events, consent withdrawal, and route changes. Keep the admin layout inside `rr-block` as a DOM-level backstop.
+- Keep all form inputs masked, forms/contenteditable areas blocked, and no admin email/token in Statsig identities, events, or logs. Use anonymous device identities. Do not enable blanket input, clipboard, console, or network-payload autocapture.
+- Honor Statsig's configured replay sampling/eligibility; do not force recording past its controls.
+- `page_view` and `amazon_product_click` are visitor events. Product card/inline Amazon links carry data attributes; log public product IDs/titles and the pathname, never form values or admin credentials.

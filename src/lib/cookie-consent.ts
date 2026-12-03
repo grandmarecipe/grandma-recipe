@@ -1,6 +1,7 @@
 export type ConsentCategory = "necessary" | "analytics" | "advertising";
 
 export interface CookieConsentPreferences {
+  version: 2;
   necessary: true;
   analytics: boolean;
   advertising: boolean;
@@ -17,7 +18,7 @@ export function getStoredConsent(): CookieConsentPreferences | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as CookieConsentPreferences;
-    if (parsed.necessary !== true) return null;
+    if (parsed.necessary !== true || parsed.version !== 2) return null;
     return parsed;
   } catch {
     return null;
@@ -33,6 +34,7 @@ export function saveConsent(preferences: CookieConsentPreferences) {
 
 export function acceptAllConsent(): CookieConsentPreferences {
   const preferences: CookieConsentPreferences = {
+    version: 2,
     necessary: true,
     analytics: true,
     advertising: true,
@@ -44,6 +46,7 @@ export function acceptAllConsent(): CookieConsentPreferences {
 
 export function rejectOptionalConsent(): CookieConsentPreferences {
   const preferences: CookieConsentPreferences = {
+    version: 2,
     necessary: true,
     analytics: false,
     advertising: false,
@@ -58,6 +61,7 @@ export function saveCustomConsent(
   advertising: boolean,
 ): CookieConsentPreferences {
   const preferences: CookieConsentPreferences = {
+    version: 2,
     necessary: true,
     analytics,
     advertising,

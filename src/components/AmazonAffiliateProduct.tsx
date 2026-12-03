@@ -49,6 +49,9 @@ export function AmazonAffiliateProduct({
           ) : null}
           <a
             href={product.affiliateUrl}
+            data-amazon-product-link
+            data-product-id={getAmazonProductAnchorId(product)}
+            data-product-title={product.title}
             target="_blank"
             rel="nofollow sponsored noopener noreferrer"
             aria-label="View on Amazon"

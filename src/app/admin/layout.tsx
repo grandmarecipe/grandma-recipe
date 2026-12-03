@@ -27,8 +27,10 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AdminProviders>
-      <AdminShell>{children}</AdminShell>
-    </AdminProviders>
+    <div className="rr-block" data-session-replay-block>
+      <AdminProviders>
+        <AdminShell>{children}</AdminShell>
+      </AdminProviders>
+    </div>
   );
 }
