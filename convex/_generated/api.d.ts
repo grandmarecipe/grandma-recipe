@@ -9,6 +9,7 @@
  */
 
 import type * as adminAuth from "../adminAuth.js";
+import type * as amazonClicks from "../amazonClicks.js";
 import type * as articles from "../articles.js";
 import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
@@ -24,6 +25,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   adminAuth: typeof adminAuth;
+  amazonClicks: typeof amazonClicks;
   articles: typeof articles;
   comments: typeof comments;
   crons: typeof crons;

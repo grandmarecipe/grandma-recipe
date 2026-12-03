@@ -12,7 +12,6 @@ export function StatsigAnalytics() {
 
   useEffect(() => {
     const sdkKey = process.env.NEXT_PUBLIC_STATSIG_CLIENT_KEY;
-    if (!sdkKey) return;
     let disposed = false;
     let runtime: ReturnType<typeof createStatsigRuntime> | null = null;
 
@@ -23,6 +22,7 @@ export function StatsigAnalytics() {
 
     const reconcile = () => {
       if (!isAllowed()) { runtime?.pause(); return; }
+      if (!sdkKey) return;
       void (async () => {
         const { createStatsigRuntime } = await import("@/lib/statsig-runtime");
         if (!isAllowed()) return;
@@ -37,12 +37,20 @@ export function StatsigAnalytics() {
       if (event.key === null || event.key === ADMIN_SESSION_STORAGE_KEY || event.key === COOKIE_CONSENT_EVENT) reconcile();
     };
     const onProductClick = (event: MouseEvent) => {
-      if (!isAllowed() || !(event.target instanceof Element)) return;
+      if (!event.isTrusted || !isAllowed() || !(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>("a[data-amazon-product-link]");
       if (!link) return;
       const productId = link.dataset.productId;
       const productTitle = link.dataset.productTitle;
-      if (productId && productTitle) runtime?.productClick(productId, productTitle, window.location.pathname);
+      if (!productId || !productTitle) return;
+      const path = window.location.pathname;
+      // Keep the original Amazon navigation instant, even if tracking fails.
+      void fetch("/api/analytics/amazon-click/", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, path, analyticsConsent: true }),
+        keepalive: true,
+      }).catch(() => {});
+      runtime?.productClick(productId, productTitle, path);
     };
 
     reconcileRef.current = reconcile;

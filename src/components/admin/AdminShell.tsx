@@ -102,12 +102,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               >
                 Grandma Recipe Admin
               </Link>
-              <nav className="flex gap-3 text-sm">
+              <nav className="flex flex-wrap gap-3 text-sm">
                 <Link
                   href="/admin/home/"
                   className="text-[#6b5b4f] hover:text-[#8b1a1a]"
                 >
                   Articles
+                </Link>
+                <Link
+                  href="/admin/stats/"
+                  aria-current={pathname === "/admin/stats/" ? "page" : undefined}
+                  className={pathname === "/admin/stats/" ? "font-semibold text-[#8b1a1a]" : "text-[#6b5b4f] hover:text-[#8b1a1a]"}
+                >
+                  Amazon stats
                 </Link>
                 <Link
                   href="/admin/generate/"

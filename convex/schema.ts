@@ -58,6 +58,22 @@ const imageAssetsBundle = v.object({
 });
 
 export default defineSchema({
+  /** Aggregate outbound clicks only; no visitor identity or browsing history. */
+  amazonClickStats: defineTable({
+    scope: v.union(v.literal("all"), v.literal("day"), v.literal("product"), v.literal("page")),
+    key: v.string(),
+    clicks: v.number(),
+    firstClickAt: v.number(),
+    lastClickAt: v.number(),
+    productId: v.optional(v.string()),
+    productTitle: v.optional(v.string()),
+    path: v.optional(v.string()),
+    productCount: v.optional(v.number()),
+  })
+    .index("by_scope_and_key", ["scope", "key"])
+    .index("by_scope_and_clicks", ["scope", "clicks"])
+    .index("by_scope_and_productId_and_clicks", ["scope", "productId", "clicks"]),
+
   recipeRatings: defineTable({
     slug: v.string(),
     sum: v.number(),
