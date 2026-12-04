@@ -55,6 +55,7 @@ export function RecipeComments({
       const data = (await response.json()) as {
         comments?: RecipeCommentItem[];
         error?: string;
+        pendingApproval?: boolean;
       };
 
       if (!response.ok) {
@@ -68,7 +69,7 @@ export function RecipeComments({
       setName("");
       setBody("");
       setWebsite("");
-      setMessage("Thanks! Your comment was posted.");
+      setMessage(data.pendingApproval ? "Thanks! Your comment is awaiting approval." : "Thanks! Your comment was posted.");
     } catch {
       setError("Could not post your comment. Please try again.");
     } finally {

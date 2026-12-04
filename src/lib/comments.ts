@@ -42,7 +42,7 @@ export async function getRecipeComments(
 export async function addRecipeComment(
   slug: string,
   input: { name: string; body: string; website?: string },
-): Promise<RecipeComment> {
+): Promise<RecipeComment & { moderationStatus: "approved" | "pending" | "hidden" }> {
   return getConvexClient().mutation(api.comments.add, {
     slug,
     name: input.name,

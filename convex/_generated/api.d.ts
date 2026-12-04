@@ -15,6 +15,7 @@ import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
 import type * as passwordUtils from "../passwordUtils.js";
 import type * as ratings from "../ratings.js";
+import type * as reviews from "../reviews.js";
 import type * as scheduledPublish from "../scheduledPublish.js";
 
 import type {
@@ -31,6 +32,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   passwordUtils: typeof passwordUtils;
   ratings: typeof ratings;
+  reviews: typeof reviews;
   scheduledPublish: typeof scheduledPublish;
 }>;
 

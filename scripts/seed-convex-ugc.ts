@@ -65,6 +65,7 @@ async function main() {
     );
     const result = await client.mutation(api.comments.seedFromJson, {
       entries,
+      secret: process.env.CMS_IMPORT_SECRET?.trim(),
     });
     console.log("Comments seeded:", result);
   }

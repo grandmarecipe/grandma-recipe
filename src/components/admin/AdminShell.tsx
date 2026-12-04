@@ -110,6 +110,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   Articles
                 </Link>
                 <Link
+                  href="/admin/reviews/"
+                  aria-current={pathname === "/admin/reviews/" ? "page" : undefined}
+                  className={pathname === "/admin/reviews/" ? "font-semibold text-[#8b1a1a]" : "text-[#6b5b4f] hover:text-[#8b1a1a]"}
+                >
+                  Reviews
+                </Link>
+                <Link
                   href="/admin/stats/"
                   aria-current={pathname === "/admin/stats/" ? "page" : undefined}
                   className={pathname === "/admin/stats/" ? "font-semibold text-[#8b1a1a]" : "text-[#6b5b4f] hover:text-[#8b1a1a]"}

@@ -66,6 +66,7 @@ export async function POST(request: Request, context: RouteContext) {
       comment,
       comments,
       alreadyCommented: true,
+      pendingApproval: comment.moderationStatus === "pending",
     });
 
     response.cookies.set(cookieKey, "1", {

@@ -1,0 +1,12 @@
+---
+description: Public recipe comments, moderation and admin review management
+alwaysApply: true
+---
+
+- `/admin/reviews/` lists written comments and aggregate star ratings. All management queries/mutations require the existing admin session.
+- Existing comments with no moderation status remain public. Only legacy comments and `approved` comments may appear in public recipe HTML/API responses. Use the slug/status index, so pending/hidden submissions never displace approved comments from the display window.
+- Preserve the configured approval policy in `commentSettings`. The default preserves automatic publishing until the owner enables approval. Changes apply to new written comments only; never hide existing public comments in bulk.
+- Moderation changes go through the authenticated Next route, which revalidates recipe/comment caches immediately. Hide is reversible; do not delete reviews as routine moderation.
+- Pending submissions show an awaiting-approval message to the author and stay out of public lists. Preserve existing spam checks, honeypot and cooldown.
+- Bulk comment imports require the server-only `CMS_IMPORT_SECRET` so they cannot bypass moderation anonymously. Never put that secret in client code.
+- Star ratings are aggregated per recipe. Do not invent individual voters, written reviews or per-vote moderation history from those aggregates.

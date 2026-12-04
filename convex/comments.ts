@@ -26,12 +26,16 @@ function looksSpammy(name: string, body: string) {
 
 export const listBySlug = query({
   args: { slug: v.string() },
+  returns: v.array(v.object({ id: v.id("recipeComments"), name: v.string(), body: v.string(), createdAt: v.string() })),
   handler: async (ctx, { slug }) => {
-    const rows = await ctx.db
-      .query("recipeComments")
-      .withIndex("by_slug", (q) => q.eq("slug", slug))
-      .order("desc")
-      .take(50);
+    // Legacy comments were public before moderation existed. Read those and
+    // approved comments through indexes so pending/hidden rows cannot crowd
+    // already-public comments out of the 50-comment display window.
+    const [legacy, approved] = await Promise.all([
+      ctx.db.query("recipeComments").withIndex("by_slug_and_status", q => q.eq("slug", slug).eq("moderationStatus", undefined)).order("desc").take(50),
+      ctx.db.query("recipeComments").withIndex("by_slug_and_status", q => q.eq("slug", slug).eq("moderationStatus", "approved")).order("desc").take(50),
+    ]);
+    const rows = [...legacy, ...approved].sort((a, b) => b._creationTime - a._creationTime).slice(0, 50);
 
     return rows.map((row) => ({
       id: row._id,
@@ -45,6 +49,7 @@ export const listBySlug = query({
 /** Slugs that have at least one comment — used to skip empty reads on the free tier. */
 export const listActiveSlugs = query({
   args: {},
+  returns: v.array(v.string()),
   handler: async (ctx) => {
     const rows = await ctx.db.query("recipeComments").collect();
     return [...new Set(rows.map((row) => row.slug))];
@@ -58,6 +63,10 @@ export const add = mutation({
     body: v.string(),
     website: v.optional(v.string()),
   },
+  returns: v.object({
+    id: v.id("recipeComments"), name: v.string(), body: v.string(), createdAt: v.string(),
+    moderationStatus: v.union(v.literal("approved"), v.literal("pending")),
+  }),
   handler: async (ctx, args) => {
     // Honeypot — bots fill hidden "website" fields
     if (args.website && args.website.trim()) {
@@ -80,11 +89,14 @@ export const add = mutation({
     }
 
     const createdAt = new Date().toISOString();
+    const settings = await ctx.db.query("commentSettings").withIndex("by_key", q => q.eq("key", "comments")).unique();
+    const moderationStatus = settings?.requireApproval ? "pending" as const : "approved" as const;
     const id = await ctx.db.insert("recipeComments", {
       slug: args.slug,
       name,
       body,
       createdAt,
+      moderationStatus,
     });
 
     return {
@@ -92,6 +104,7 @@ export const add = mutation({
       name,
       body,
       createdAt,
+      moderationStatus,
     };
   },
 });
@@ -99,6 +112,7 @@ export const add = mutation({
 /** One-time seed from local JSON comments. */
 export const seedFromJson = mutation({
   args: {
+    secret: v.optional(v.string()),
     entries: v.array(
       v.object({
         slug: v.string(),
@@ -108,7 +122,10 @@ export const seedFromJson = mutation({
       }),
     ),
   },
-  handler: async (ctx, { entries }) => {
+  returns: v.object({ inserted: v.number() }),
+  handler: async (ctx, { entries, secret }) => {
+    const expected = process.env.CMS_IMPORT_SECRET?.trim();
+    if (!expected || secret !== expected) throw new Error("Unauthorized");
     let inserted = 0;
     for (const entry of entries) {
       await ctx.db.insert("recipeComments", {

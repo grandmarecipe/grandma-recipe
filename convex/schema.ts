@@ -96,7 +96,16 @@ export default defineSchema({
     name: v.string(),
     body: v.string(),
     createdAt: v.string(),
-  }).index("by_slug", ["slug"]),
+    moderationStatus: v.optional(v.union(v.literal("approved"), v.literal("pending"), v.literal("hidden"))),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_slug_and_status", ["slug", "moderationStatus"])
+    .index("by_status", ["moderationStatus"]),
+
+  commentSettings: defineTable({
+    key: v.literal("comments"),
+    requireApproval: v.boolean(),
+  }).index("by_key", ["key"]),
 
   /** Email/password admins — signup only if email is in ADMIN_EMAILS. */
   adminUsers: defineTable({
