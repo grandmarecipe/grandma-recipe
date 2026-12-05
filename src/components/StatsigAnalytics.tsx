@@ -15,10 +15,10 @@ export function StatsigAnalytics() {
     let disposed = false;
     let runtime: ReturnType<typeof createStatsigRuntime> | null = null;
 
-    const isAllowed = () => !disposed
+    const isPublicVisitor = () => !disposed
       && !/^\/(?:admin|api)(?:\/|$)/i.test(window.location.pathname)
-      && !hasAdminSession()
-      && getStoredConsent()?.analytics === true;
+      && !hasAdminSession();
+    const isAllowed = () => isPublicVisitor() && getStoredConsent()?.analytics === true;
 
     const reconcile = () => {
       if (!isAllowed()) { runtime?.pause(); return; }
@@ -37,20 +37,23 @@ export function StatsigAnalytics() {
       if (event.key === null || event.key === ADMIN_SESSION_STORAGE_KEY || event.key === COOKIE_CONSENT_EVENT) reconcile();
     };
     const onProductClick = (event: MouseEvent) => {
-      if (!event.isTrusted || !isAllowed() || !(event.target instanceof Element)) return;
+      if (!event.isTrusted || !isPublicVisitor() || !(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>("a[data-amazon-product-link]");
       if (!link) return;
       const productId = link.dataset.productId;
       const productTitle = link.dataset.productTitle;
       if (!productId || !productTitle) return;
       const path = window.location.pathname;
-      // Keep the original Amazon navigation instant, even if tracking fails.
+      // This first-party counter stores no visitor identity and works without
+      // optional analytics consent. Keep Amazon navigation instant on failure.
       void fetch("/api/analytics/amazon-click/", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, path, analyticsConsent: true }),
+        body: JSON.stringify({ productId, path }),
+        credentials: "omit", referrerPolicy: "no-referrer",
         keepalive: true,
       }).catch(() => {});
-      runtime?.productClick(productId, productTitle, path);
+      // Statsig events and session replay still require analytics consent.
+      if (isAllowed()) runtime?.productClick(productId, productTitle, path);
     };
 
     reconcileRef.current = reconcile;

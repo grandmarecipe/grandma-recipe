@@ -16,9 +16,9 @@ export async function POST(request: Request) {
   }
   const raw = await request.text();
   if (raw.length > 2048) return new Response(null, { status: 413 });
-  let body: { productId?: unknown; path?: unknown; analyticsConsent?: unknown };
+  let body: { productId?: unknown; path?: unknown };
   try { body = JSON.parse(raw); } catch { return new Response(null, { status: 400 }); }
-  if (!body || body.analyticsConsent !== true || typeof body.path !== "string" || typeof body.productId !== "string") {
+  if (!body || typeof body.path !== "string" || typeof body.productId !== "string") {
     return new Response(null, { status: 400 });
   }
   const path = body.path;

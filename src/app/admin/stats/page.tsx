@@ -70,7 +70,7 @@ export default function AmazonStatsPage() {
         </div>)}
       </div>
       <div className="rounded-2xl border border-[#d4bda2] bg-[#fffdf9] p-4 text-sm leading-relaxed text-[#6b5b4f]">
-        Visitor clicks with analytics consent only. Admin clicks are excluded. These are outbound clicks, not orders or earnings.
+        Anonymous visitor clicks are counted without cookies, including when the cookie banner is unanswered or rejected. Admin clicks are excluded. These are outbound clicks, not orders or earnings.
         {summary?.firstClickAt ? ` Tracking since ${date.format(summary.firstClickAt)}.` : " Counts begin with new clicks after this tracker is enabled; earlier clicks are not imported."}
         <span className="mt-1 block">Dates use Casablanca time. Today and the last 7 days apply to the summary cards; product totals below are all time.</span>
       </div>
