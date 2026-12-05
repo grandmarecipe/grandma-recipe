@@ -8,6 +8,11 @@ export interface RecipeComment {
   name: string;
   body: string;
   createdAt: string;
+  reply?: {
+    body: string;
+    createdAt: string;
+    updatedAt: string;
+  };
 }
 
 /** Align with recipe page ISR; UGC writes still call revalidateTag. */

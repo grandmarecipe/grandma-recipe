@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { useAdminAuth } from "@/components/admin/AdminProviders";
+import { CommentReplyEditor } from "@/components/admin/CommentReplyEditor";
 
 type Status = "approved" | "pending" | "hidden";
 const date = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" });
@@ -62,6 +63,7 @@ function WrittenComments({ token }: { token: string }) {
           {row.status !== "approved" ? <button type="button" className={button} disabled={busyId !== null} onClick={() => moderate(row.id, "approved")}>{busyId === row.id ? "Saving…" : row.status === "pending" ? "Approve" : "Publish"}</button> : null}
           {row.status !== "hidden" ? <button type="button" className={button} disabled={busyId !== null} onClick={() => moderate(row.id, "hidden")}>{busyId === row.id ? "Saving…" : "Hide"}</button> : null}
         </div>
+        <CommentReplyEditor token={token} commentId={row.id} isPublic={row.status === "approved"} reply={row.reply} />
       </article>)}</div>)}
     {status === "CanLoadMore" || status === "LoadingMore" ? <button type="button" className={button} disabled={status === "LoadingMore"} onClick={() => loadMore(30)}>{status === "LoadingMore" ? "Loading…" : "More comments"}</button> : null}
   </section>;
@@ -83,7 +85,7 @@ export default function ReviewsPage() {
     finally { setSaving(false); setOptimisticApproval(null); }
   }
   return <div className="space-y-6">
-    <div><h1 className="font-serif text-3xl text-[#8b1a1a]">Reviews</h1><p className="mt-2 text-sm text-[#6b5b4f]">Read visitor comments, manage their visibility, and see recipe star ratings.</p></div>
+    <div><h1 className="font-serif text-3xl text-[#8b1a1a]">Reviews</h1><p className="mt-2 text-sm text-[#6b5b4f]">Read visitor comments, reply as Grandma Millie, manage their visibility, and see recipe star ratings.</p></div>
     <section className="rounded-2xl border border-[#d4bda2] bg-[#fffdf9] p-5">
       <label className="flex items-start gap-3 text-sm font-semibold"><input type="checkbox" checked={optimisticApproval ?? settings?.requireApproval ?? false} disabled={!settings || saving} onChange={event => updatePolicy(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#8b1a1a]" />Require my approval for new written comments</label>
       <p className="mt-2 text-sm text-[#6b5b4f]">{!settings ? "Loading settings…" : settings.requireApproval ? "New comments stay private until you approve them." : "New comments publish automatically after the spam checks."} Existing public comments stay public unless you hide them.</p>

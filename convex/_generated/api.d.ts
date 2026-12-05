@@ -11,6 +11,7 @@
 import type * as adminAuth from "../adminAuth.js";
 import type * as amazonClicks from "../amazonClicks.js";
 import type * as articles from "../articles.js";
+import type * as commentReply from "../commentReply.js";
 import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
 import type * as passwordUtils from "../passwordUtils.js";
@@ -28,6 +29,7 @@ declare const fullApi: ApiFromModules<{
   adminAuth: typeof adminAuth;
   amazonClicks: typeof amazonClicks;
   articles: typeof articles;
+  commentReply: typeof commentReply;
   comments: typeof comments;
   crons: typeof crons;
   passwordUtils: typeof passwordUtils;

@@ -2,13 +2,14 @@ import { paginationOptsValidator, paginationResultValidator } from "convex/serve
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireAdmin } from "./adminAuth";
+import { commentReply } from "./commentReply";
 
 const status = v.union(v.literal("approved"), v.literal("pending"), v.literal("hidden"));
 
 export const comments = query({
   args: { token: v.string(), status: v.union(v.literal("all"), status), paginationOpts: paginationOptsValidator },
   returns: paginationResultValidator(v.object({
-    id: v.id("recipeComments"), slug: v.string(), name: v.string(), body: v.string(), createdAt: v.string(), status,
+    id: v.id("recipeComments"), slug: v.string(), name: v.string(), body: v.string(), createdAt: v.string(), status, reply: v.optional(commentReply),
   })),
   handler: async (ctx, args) => {
     await requireAdmin(ctx, args.token);
@@ -22,6 +23,7 @@ export const comments = query({
     return { ...result, page: result.page.map(row => ({
       id: row._id, slug: row.slug, name: row.name, body: row.body, createdAt: row.createdAt,
       status: row.moderationStatus ?? "approved" as const,
+      ...(row.reply ? { reply: row.reply } : {}),
     })) };
   },
 });
@@ -68,5 +70,39 @@ export const moderate = mutation({
     if (!row) throw new Error("Comment not found.");
     await ctx.db.patch(row._id, { moderationStatus: args.status });
     return { slug: row.slug, status: args.status };
+  },
+});
+
+/** Author identity is fixed by the website; clients cannot impersonate readers. */
+export const reply = mutation({
+  args: { token: v.string(), id: v.id("recipeComments"), body: v.string() },
+  returns: v.object({ slug: v.string(), reply: commentReply }),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.token);
+    const body = args.body.replace(/\r\n?/g, "\n").trim();
+    if (body.length < 5 || body.length > 2000) {
+      throw new Error("Reply must be 5–2000 characters.");
+    }
+    const row = await ctx.db.get(args.id);
+    if (!row) throw new Error("Comment not found.");
+    if (row.moderationStatus && row.moderationStatus !== "approved") {
+      throw new Error("Publish the comment before replying.");
+    }
+    const now = new Date().toISOString();
+    const reply = { body, createdAt: row.reply?.createdAt ?? now, updatedAt: now };
+    await ctx.db.patch(row._id, { reply });
+    return { slug: row.slug, reply };
+  },
+});
+
+export const removeReply = mutation({
+  args: { token: v.string(), id: v.id("recipeComments") },
+  returns: v.object({ slug: v.string() }),
+  handler: async (ctx, { token, id }) => {
+    await requireAdmin(ctx, token);
+    const row = await ctx.db.get(id);
+    if (!row) throw new Error("Comment not found.");
+    await ctx.db.patch(row._id, { reply: undefined });
+    return { slug: row.slug };
   },
 });

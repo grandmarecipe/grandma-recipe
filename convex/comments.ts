@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { commentReply } from "./commentReply";
 
 const NAME_MIN = 2;
 const NAME_MAX = 40;
@@ -26,7 +27,7 @@ function looksSpammy(name: string, body: string) {
 
 export const listBySlug = query({
   args: { slug: v.string() },
-  returns: v.array(v.object({ id: v.id("recipeComments"), name: v.string(), body: v.string(), createdAt: v.string() })),
+  returns: v.array(v.object({ id: v.id("recipeComments"), name: v.string(), body: v.string(), createdAt: v.string(), reply: v.optional(commentReply) })),
   handler: async (ctx, { slug }) => {
     // Legacy comments were public before moderation existed. Read those and
     // approved comments through indexes so pending/hidden rows cannot crowd
@@ -42,6 +43,7 @@ export const listBySlug = query({
       name: row.name,
       body: row.body,
       createdAt: row.createdAt,
+      ...(row.reply ? { reply: row.reply } : {}),
     }));
   },
 });

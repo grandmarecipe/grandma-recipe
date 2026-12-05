@@ -1,13 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { RecipeComment } from "@/lib/comments";
 
-export interface RecipeCommentItem {
-  id: string;
-  name: string;
-  body: string;
-  createdAt: string;
-}
+export type RecipeCommentItem = RecipeComment;
 
 interface RecipeCommentsProps {
   slug: string;
@@ -160,6 +156,7 @@ export function RecipeComments({
           comments.map((comment) => (
             <article
               key={comment.id}
+              id={`comment-${comment.id}`}
               className="rounded-2xl border border-border bg-[#fffdf9] px-4 py-4"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -174,6 +171,15 @@ export function RecipeComments({
               <p className="mt-2 text-sm leading-relaxed text-[#4d4036]">
                 {comment.body}
               </p>
+              {comment.reply ? (
+                <div className="ml-2 mt-4 rounded-r-xl border-l-4 border-[#8b1a1a] bg-[#fff5e8] p-4 sm:ml-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-[#8b1a1a]">Grandma Millie <span className="ml-1 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-[#6b5b4f]">Author</span></h4>
+                    <time dateTime={comment.reply.createdAt} className="text-xs text-muted">{formatCommentDate(comment.reply.createdAt)}</time>
+                  </div>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#4d4036]">{comment.reply.body}</p>
+                </div>
+              ) : null}
             </article>
           ))
         )}

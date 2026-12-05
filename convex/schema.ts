@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { commentReply } from "./commentReply";
 
 /** Matches site CategorySlug values. */
 const categorySlug = v.union(
@@ -97,6 +98,7 @@ export default defineSchema({
     body: v.string(),
     createdAt: v.string(),
     moderationStatus: v.optional(v.union(v.literal("approved"), v.literal("pending"), v.literal("hidden"))),
+    reply: v.optional(commentReply),
   })
     .index("by_slug", ["slug"])
     .index("by_slug_and_status", ["slug", "moderationStatus"])
