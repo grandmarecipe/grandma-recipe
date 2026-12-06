@@ -209,6 +209,18 @@ export function RecipeBody({
                 </div>
               </div>
 
+              {affiliateProducts.length > 0 ? (
+                <section
+                  className="mt-10 scroll-mt-36"
+                  aria-label="Kitchen picks"
+                >
+                  <h3 className="font-serif text-xl text-[#8b1a1a]">
+                    Kitchen pick
+                  </h3>
+                  <AmazonAffiliateProductList products={affiliateProducts} />
+                </section>
+              ) : null}
+
               <h3
                 id="instructions"
                 className="mt-10 scroll-mt-36 font-serif text-xl"
@@ -235,18 +247,6 @@ export function RecipeBody({
               ) : (
                 <p className="mt-4 text-muted">No instructions listed.</p>
               )}
-
-              {affiliateProducts.length > 0 ? (
-                <section
-                  className="mt-10 scroll-mt-36"
-                  aria-label="Kitchen picks"
-                >
-                  <h3 className="font-serif text-xl text-[#8b1a1a]">
-                    Kitchen pick
-                  </h3>
-                  <AmazonAffiliateProductList products={affiliateProducts} />
-                </section>
-              ) : null}
 
               <h3 id="notes" className="mt-10 scroll-mt-36 font-serif text-xl">
                 Notes
