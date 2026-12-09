@@ -17,6 +17,11 @@ import {
   FRIDGE_MEALS_FREE_FOR_ALL,
   memberHasFridgeAccess,
 } from "@/lib/fridge-access";
+import {
+  compressFridgeImageForUpload,
+  FRIDGE_PICK_MAX_BYTES,
+  readFridgeApiJson,
+} from "@/lib/fridge-image-client";
 import type {
   FridgeInventedIdea,
   FridgeMealsResult,
@@ -49,19 +54,6 @@ type GeneratedFridgeRecipe = {
   servings?: string;
   status: "draft" | "published";
 };
-
-const MAX_BYTES = 4 * 1024 * 1024;
-
-async function fileToBase64(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
-}
 
 function VipBadge({ label = "Member exclusive" }: { label?: string }) {
   return (
@@ -158,8 +150,8 @@ export function FridgeMealsMemberPanel() {
       setPreviewUrl(null);
       return;
     }
-    if (next.size > MAX_BYTES) {
-      setError("Image is too large. Keep under about 4MB.");
+    if (next.size > FRIDGE_PICK_MAX_BYTES) {
+      setError("Image is too large. Keep under about 20MB.");
       setFile(null);
       setPreviewUrl(null);
       return;
@@ -215,20 +207,17 @@ export function FridgeMealsMemberPanel() {
     setError(null);
     setResult(null);
     try {
-      const imageBase64 = await fileToBase64(file);
+      const compressed = await compressFridgeImageForUpload(file);
       const res = await fetch("/api/fridge-meals/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...(token ? { token } : {}),
-          imageBase64,
-          mimeType: file.type || "image/jpeg",
+          imageBase64: compressed.base64,
+          mimeType: compressed.mimeType,
         }),
       });
-      const json = (await res.json()) as AnalyzeResponse;
-      if (!res.ok) {
-        throw new Error(json.error || "Analysis failed.");
-      }
+      const json = await readFridgeApiJson<AnalyzeResponse>(res);
       setResult(json);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed.");
@@ -272,13 +261,13 @@ export function FridgeMealsMemberPanel() {
         }),
       });
       setGenerateStep("Saving draft for Grandma…");
-      const json = (await res.json()) as {
+      const json = await readFridgeApiJson<{
         error?: string;
         recipe?: GeneratedFridgeRecipe;
         reused?: boolean;
         published?: boolean;
-      };
-      if (!res.ok || !json.recipe) {
+      }>(res);
+      if (!json.recipe) {
         throw new Error(json.error || "Could not generate that recipe.");
       }
       setGenerateStep("Ready");
@@ -520,7 +509,8 @@ export function FridgeMealsMemberPanel() {
               </p>
               <p className="max-w-md text-sm text-[#6b5b4f]">
                 Phone camera or laptop webcam both work. A clear shelf or
-                counter shot is best. JPEG, PNG, or WebP. About 4MB max.
+                counter shot is best. JPEG, PNG, or WebP. Phone photos are
+                compressed automatically before upload.
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <button

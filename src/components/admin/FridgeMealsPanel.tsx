@@ -9,6 +9,11 @@ import {
   type DragEvent,
 } from "react";
 import { useAdminAuth } from "./AdminProviders";
+import {
+  compressFridgeImageForUpload,
+  FRIDGE_PICK_MAX_BYTES,
+  readFridgeApiJson,
+} from "@/lib/fridge-image-client";
 import type {
   FridgeInventedIdea,
   FridgeMealsResult,
@@ -19,19 +24,6 @@ type AnalyzeResponse = FridgeMealsResult & {
   error?: string;
   catalogSize?: number;
 };
-
-const MAX_BYTES = 4 * 1024 * 1024;
-
-async function fileToBase64(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
-}
 
 export function FridgeMealsPanel() {
   const { token } = useAdminAuth();
@@ -70,8 +62,8 @@ export function FridgeMealsPanel() {
       setPreviewUrl(null);
       return;
     }
-    if (next.size > MAX_BYTES) {
-      setError("Image is too large. Keep under about 4MB.");
+    if (next.size > FRIDGE_PICK_MAX_BYTES) {
+      setError("Image is too large. Keep under about 20MB.");
       setFile(null);
       setPreviewUrl(null);
       return;
@@ -127,20 +119,17 @@ export function FridgeMealsPanel() {
     setError(null);
     setResult(null);
     try {
-      const imageBase64 = await fileToBase64(file);
+      const compressed = await compressFridgeImageForUpload(file);
       const res = await fetch("/api/admin/fridge-meals/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token,
-          imageBase64,
-          mimeType: file.type || "image/jpeg",
+          imageBase64: compressed.base64,
+          mimeType: compressed.mimeType,
         }),
       });
-      const json = (await res.json()) as AnalyzeResponse;
-      if (!res.ok) {
-        throw new Error(json.error || "Analysis failed.");
-      }
+      const json = await readFridgeApiJson<AnalyzeResponse>(res);
       setResult(json);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed.");
