@@ -126,6 +126,36 @@ export default defineSchema({
     .index("by_user", ["userId"]),
 
   /**
+   * Public member accounts (fridge meals subscribers).
+   * Stripe billing can plug into subscriptionStatus later.
+   */
+  members: defineTable({
+    email: v.string(),
+    passwordHash: v.string(),
+    name: v.optional(v.string()),
+    subscriptionStatus: v.union(
+      v.literal("none"),
+      v.literal("active"),
+      v.literal("canceled"),
+    ),
+    /** Unix ms timestamps of fridge idea generates (trimmed to last day). */
+    fridgeIdeaGenerates: v.optional(v.array(v.number())),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  })
+    .index("by_email", ["email"])
+    .index("by_subscriptionStatus", ["subscriptionStatus"]),
+
+  memberSessions: defineTable({
+    token: v.string(),
+    userId: v.id("members"),
+    email: v.string(),
+    expiresAt: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_user", ["userId"]),
+
+  /**
    * CMS articles. Published ones override/add to filesystem recipes
    * on the public site. Heavy body fields live in articleBodies.
    */
@@ -160,12 +190,17 @@ export default defineSchema({
     scheduledPublishAt: v.optional(v.string()),
     modifiedAt: v.string(),
     updatedBy: v.optional(v.string()),
+    /** Member Fridge meals idea drafts awaiting admin images/publish. */
+    source: v.optional(v.literal("fridge-member")),
+    sourceMemberEmail: v.optional(v.string()),
     imagePrompts: v.optional(imagePromptBundle),
     imageAssets: v.optional(imageAssetsBundle),
   })
     .index("by_slug", ["slug"])
     .index("by_status", ["status"])
-    .index("by_modified", ["modifiedAt"]),
+    .index("by_modified", ["modifiedAt"])
+    .index("by_source", ["source"])
+    .index("by_sourceMemberEmail", ["sourceMemberEmail"]),
 
   /** Full recipe body for a CMS article (kept separate so list queries stay small). */
   articleBodies: defineTable({

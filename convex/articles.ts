@@ -9,6 +9,10 @@ import {
 } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { requireAdmin } from "./adminAuth";
+import { requireSubscribedMember } from "./memberAuth";
+
+const FRIDGE_IDEA_DAILY_LIMIT = 5;
+const FRIDGE_IDEA_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const categorySlug = v.union(
   v.literal("breakfast"),
@@ -151,6 +155,8 @@ type ArticleDoc = {
   scheduledPublishAt?: string;
   modifiedAt: string;
   updatedBy?: string;
+  source?: "fridge-member";
+  sourceMemberEmail?: string;
   imagePrompts?: {
     focusKeyword: string;
     feature?: {
@@ -304,6 +310,8 @@ export const list = query({
         scheduledPublishAt: row.scheduledPublishAt,
         modifiedAt: row.modifiedAt,
         updatedBy: row.updatedBy,
+        source: row.source,
+        sourceMemberEmail: row.sourceMemberEmail,
       })),
     };
   },
@@ -615,6 +623,204 @@ export const create = mutation({
     );
 
     return { id, slug };
+  },
+});
+
+/** Member account: fridge ideas they generated, with public links when live. */
+export const listFridgeIdeasForMember = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const member = await requireSubscribedMember(ctx, token);
+    const rows = await ctx.db
+      .query("articles")
+      .withIndex("by_sourceMemberEmail", (q) =>
+        q.eq("sourceMemberEmail", member.email),
+      )
+      .collect();
+    return rows
+      .filter((row) => row.source === "fridge-member")
+      .map((row) => ({
+        id: row._id,
+        slug: row.slug,
+        title: row.title,
+        status: row.status,
+        modifiedAt: row.modifiedAt,
+      }))
+      .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
+  },
+});
+
+/** Member lookup so repeat clicks can reuse a draft without another OpenAI call. */
+export const lookupBySlugForMember = query({
+  args: {
+    token: v.string(),
+    slug: v.string(),
+  },
+  handler: async (ctx, { token, slug }) => {
+    await requireSubscribedMember(ctx, token);
+    const normalized = slugify(slug);
+    if (!normalized) return null;
+    const row = await ctx.db
+      .query("articles")
+      .withIndex("by_slug", (q) => q.eq("slug", normalized))
+      .unique();
+    if (!row) return null;
+    const full = await withBody(ctx, row);
+    return {
+      id: row._id,
+      slug: row.slug,
+      title: row.title,
+      excerpt: row.excerpt,
+      category: row.category,
+      ingredients: full?.ingredients || [],
+      instructions: full?.instructions || [],
+      prepTime: row.prepTime,
+      cookTime: row.cookTime,
+      totalTime: row.totalTime,
+      servings: row.servings,
+      status: row.status,
+    };
+  },
+});
+
+/**
+ * Subscribed member Fridge idea → CMS draft only.
+ * Dedupes by slug / focus keyword. Records a soft daily rate limit on the member.
+ */
+export const createFromMemberFridgeIdea = mutation({
+  args: {
+    token: v.string(),
+    slug: v.string(),
+    title: v.string(),
+    excerpt: v.string(),
+    category: categorySlug,
+    contentHtml: v.string(),
+    ingredients: v.array(v.string()),
+    instructions: v.array(v.string()),
+    seoTitle: v.optional(v.string()),
+    seoDescription: v.optional(v.string()),
+    focusKeyword: v.optional(v.string()),
+    prepTime: v.optional(v.string()),
+    cookTime: v.optional(v.string()),
+    totalTime: v.optional(v.string()),
+    servings: v.optional(v.string()),
+    calories: v.optional(v.string()),
+    cuisine: v.optional(v.string()),
+    course: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const member = await requireSubscribedMember(ctx, args.token);
+    const nowMs = Date.now();
+    const memberRow = await ctx.db.get(member.userId);
+    if (!memberRow) throw new Error("Unauthorized. Please sign in.");
+
+    const slug = slugify(args.slug || args.focusKeyword || args.title);
+    if (!slug) throw new Error("Slug is required.");
+    if (!args.title.trim()) throw new Error("Title is required.");
+
+    const existingBySlug = await ctx.db
+      .query("articles")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .unique();
+
+    let existing = existingBySlug;
+    if (!existing && args.focusKeyword?.trim()) {
+      const wanted = normalizeFocusKeyword(args.focusKeyword);
+      const rows = await ctx.db.query("articles").collect();
+      existing =
+        rows.find(
+          (row) =>
+            row.focusKeyword &&
+            normalizeFocusKeyword(row.focusKeyword) === wanted,
+        ) || null;
+    }
+
+    if (existing) {
+      const full = await withBody(ctx, existing);
+      return {
+        id: existing._id,
+        slug: existing.slug,
+        title: existing.title,
+        excerpt: existing.excerpt,
+        category: existing.category,
+        ingredients: full?.ingredients || [],
+        instructions: full?.instructions || [],
+        prepTime: existing.prepTime,
+        cookTime: existing.cookTime,
+        totalTime: existing.totalTime,
+        servings: existing.servings,
+        status: existing.status,
+        reused: true as const,
+      };
+    }
+
+    const recent = (memberRow.fridgeIdeaGenerates || []).filter(
+      (ts) => nowMs - ts < FRIDGE_IDEA_WINDOW_MS,
+    );
+    if (recent.length >= FRIDGE_IDEA_DAILY_LIMIT) {
+      throw new Error(
+        `You can generate up to ${FRIDGE_IDEA_DAILY_LIMIT} fridge recipes per day. Try again tomorrow.`,
+      );
+    }
+
+    const now = new Date().toISOString();
+    const id = await ctx.db.insert("articles", {
+      slug,
+      title: args.title.trim(),
+      excerpt: args.excerpt.trim(),
+      category: args.category,
+      categories: [args.category],
+      contentHtml: "",
+      ingredients: [],
+      instructions: [],
+      seoTitle: cleanOptional(args.seoTitle),
+      seoDescription: cleanOptional(args.seoDescription),
+      focusKeyword: cleanOptional(args.focusKeyword),
+      prepTime: cleanOptional(args.prepTime),
+      cookTime: cleanOptional(args.cookTime),
+      totalTime: cleanOptional(args.totalTime),
+      servings: cleanOptional(args.servings),
+      calories: cleanOptional(args.calories),
+      cuisine: cleanOptional(args.cuisine),
+      course: cleanOptional(args.course),
+      status: "draft",
+      publishedAt: now,
+      modifiedAt: now,
+      updatedBy: member.email,
+      source: "fridge-member",
+      sourceMemberEmail: member.email,
+    });
+
+    await upsertBody(
+      ctx,
+      id,
+      args.contentHtml,
+      args.ingredients.map((item) => item.trim()).filter(Boolean),
+      args.instructions.map((item) => item.trim()).filter(Boolean),
+    );
+
+    await ctx.db.patch(member.userId, {
+      fridgeIdeaGenerates: [...recent, nowMs],
+      updatedAt: now,
+    });
+
+    return {
+      id,
+      slug,
+      title: args.title.trim(),
+      excerpt: args.excerpt.trim(),
+      category: args.category,
+      ingredients: args.ingredients.map((item) => item.trim()).filter(Boolean),
+      instructions: args.instructions
+        .map((item) => item.trim())
+        .filter(Boolean),
+      prepTime: cleanOptional(args.prepTime),
+      cookTime: cleanOptional(args.cookTime),
+      totalTime: cleanOptional(args.totalTime),
+      servings: cleanOptional(args.servings),
+      status: "draft" as const,
+      reused: false as const,
+    };
   },
 });
 

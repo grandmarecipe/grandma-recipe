@@ -124,18 +124,44 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   Amazon stats
                 </Link>
                 <Link
+                  href="/admin/members/"
+                  aria-current={pathname === "/admin/members/" ? "page" : undefined}
+                  className={
+                    pathname === "/admin/members/"
+                      ? "font-semibold text-[#8b1a1a]"
+                      : "text-[#6b5b4f] hover:text-[#8b1a1a]"
+                  }
+                >
+                  Members
+                </Link>
+                <Link
                   href="/admin/generate/"
                   className="text-[#6b5b4f] hover:text-[#8b1a1a]"
                 >
                   Generate
                 </Link>
                 {process.env.NODE_ENV === "development" ? (
-                  <Link
-                    href="/admin/keywords-research/"
-                    className="text-[#6b5b4f] hover:text-[#8b1a1a]"
-                  >
-                    Keywords research
-                  </Link>
+                  <>
+                    <Link
+                      href="/admin/keywords-research/"
+                      className="text-[#6b5b4f] hover:text-[#8b1a1a]"
+                    >
+                      Keywords research
+                    </Link>
+                    <Link
+                      href="/admin/fridge-meals/"
+                      aria-current={
+                        pathname === "/admin/fridge-meals/" ? "page" : undefined
+                      }
+                      className={
+                        pathname === "/admin/fridge-meals/"
+                          ? "font-semibold text-[#8b1a1a]"
+                          : "text-[#6b5b4f] hover:text-[#8b1a1a]"
+                      }
+                    >
+                      Fridge meals
+                    </Link>
+                  </>
                 ) : null}
                 <Link
                   href="/admin/articles/new/"

@@ -237,6 +237,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  // Avoid 308 slash redirects that loop in Cursor Simple Browser
+  // (it strips trailing slashes, then Next redirects forever).
+  skipTrailingSlashRedirect: true,
   async redirects() {
     return [...brandRedirects, ...recipeSlugRedirects];
   },

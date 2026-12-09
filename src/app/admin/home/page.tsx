@@ -32,6 +32,20 @@ export default function AdminDashboardPage() {
             Generate with AI
           </Link>
           <Link
+            href="/admin/members/"
+            className="rounded-full border border-[#d4a574] px-4 py-2 text-sm font-semibold text-[#b8860b]"
+          >
+            Members
+          </Link>
+          {process.env.NODE_ENV === "development" ? (
+            <Link
+              href="/admin/fridge-meals/"
+              className="rounded-full border border-[#d4a574] px-4 py-2 text-sm font-semibold text-[#b8860b]"
+            >
+              Fridge meals
+            </Link>
+          ) : null}
+          <Link
             href="/admin/articles/new/"
             className="rounded-full bg-[#5a822b] px-4 py-2 text-sm font-semibold text-white"
           >
@@ -80,6 +94,18 @@ export default function AdminDashboardPage() {
                       <div className="text-xs text-[#6b5b4f]">
                         /{article.slug}/
                       </div>
+                      {article.source === "fridge-member" ? (
+                        <div className="mt-1">
+                          <span className="rounded-full bg-[#f3e7d3] px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-[#8b5a1a]">
+                            Fridge idea
+                          </span>
+                          {article.sourceMemberEmail ? (
+                            <span className="ml-2 text-xs text-[#6b5b4f]">
+                              {article.sourceMemberEmail}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 text-[#6b5b4f]">
                       {article.focusKeyword?.trim() || "—"}

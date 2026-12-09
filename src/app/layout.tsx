@@ -11,6 +11,7 @@ import { StatsigAnalytics } from "@/components/StatsigAnalytics";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { MemberProviders } from "@/components/member/MemberProviders";
 import { JsonLd } from "@/components/JsonLd";
 import { buildOrganizationJsonLd } from "@/lib/seo";
 import { HOME_SEO } from "@/lib/page-seo";
@@ -89,10 +90,12 @@ export default function RootLayout({
             ...buildOrganizationJsonLd(),
           }}
         />
-        <Header />
-        <main className="pb-[4.5rem] lg:pb-0">{children}</main>
-        <Footer />
-        <MobileBottomNav />
+        <MemberProviders>
+          <Header />
+          <main className="pb-[4.5rem] lg:pb-0">{children}</main>
+          <Footer />
+          <MobileBottomNav />
+        </MemberProviders>
         <CookieConsent />
         <Analytics />
       </body>

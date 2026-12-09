@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useOptionalMemberAuth } from "@/components/member/MemberProviders";
 import { NAV_LINKS, SITE } from "@/lib/types";
 
 function isActive(pathname: string, href: string) {
@@ -13,6 +14,9 @@ function isActive(pathname: string, href: string) {
 
 export function Header() {
   const pathname = usePathname();
+  const memberAuth = useOptionalMemberAuth();
+  const accountHref = memberAuth?.token ? "/account/" : "/account/login/";
+  const accountLabel = memberAuth?.token ? "Account" : "Sign in";
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -98,13 +102,22 @@ export function Header() {
             ))}
           </nav>
 
-          <Link
-            href="/search/"
-            className="ml-auto rounded-full border border-border px-3 py-1.5 text-sm text-muted transition hover:border-accent hover:text-accent sm:px-4 sm:py-2 lg:ml-0"
-            onClick={() => setOpen(false)}
-          >
-            Search
-          </Link>
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            <Link
+              href={accountHref}
+              className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition hover:border-accent hover:text-accent sm:px-4 sm:py-2"
+              onClick={() => setOpen(false)}
+            >
+              {accountLabel}
+            </Link>
+            <Link
+              href="/search/"
+              className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition hover:border-accent hover:text-accent sm:px-4 sm:py-2"
+              onClick={() => setOpen(false)}
+            >
+              Search
+            </Link>
+          </div>
         </div>
 
         <nav
@@ -130,6 +143,32 @@ export function Header() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href={accountHref}
+                  className={`block rounded-xl px-3 py-3 text-base transition ${
+                    pathname.startsWith("/account")
+                      ? "bg-[#faf4eb] font-semibold text-accent"
+                      : "font-medium text-foreground hover:bg-[#faf4eb]/70 hover:text-accent"
+                  }`}
+                  onClick={() => setOpen(false)}
+                >
+                  {accountLabel}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/fridge-meals/"
+                  className={`block rounded-xl px-3 py-3 text-base transition ${
+                    pathname.startsWith("/fridge-meals")
+                      ? "bg-[#faf4eb] font-semibold text-accent"
+                      : "font-medium text-foreground hover:bg-[#faf4eb]/70 hover:text-accent"
+                  }`}
+                  onClick={() => setOpen(false)}
+                >
+                  Fridge meals
+                </Link>
+              </li>
             </ul>
           </div>
         </nav>
