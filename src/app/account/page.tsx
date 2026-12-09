@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useMemberAuth } from "@/components/member/MemberProviders";
+import { FRIDGE_MEALS_FREE_FOR_ALL } from "@/lib/fridge-access";
 
 export default function MemberAccountPage() {
   const { token, ready, setSession, name: storedName } = useMemberAuth();
@@ -97,7 +98,7 @@ export default function MemberAccountPage() {
     );
   }
 
-  const subscribed = me.subscriptionStatus === "active";
+  const subscribed = Boolean(me.subscribed);
 
   return (
     <div className="space-y-6">
@@ -105,24 +106,26 @@ export default function MemberAccountPage() {
         <h1 className="font-serif text-3xl text-accent">Your account</h1>
         <p className="mt-2 text-sm text-muted">{me.email}</p>
         <p className="mt-3 inline-flex rounded-full border border-border px-3 py-1 text-xs font-semibold">
-          {subscribed
-            ? "Subscription: active"
-            : me.subscriptionStatus === "canceled"
-              ? "Subscription: canceled"
-              : "Subscription: not active yet"}
+          {FRIDGE_MEALS_FREE_FOR_ALL
+            ? "Fridge meals: free for everyone"
+            : subscribed
+              ? "Subscription: active"
+              : me.subscriptionStatus === "canceled"
+                ? "Subscription: canceled"
+                : "Subscription: not active yet"}
         </p>
-        {!subscribed ? (
-          <p className="mt-3 text-sm text-muted">
-            Fridge meals unlocks when Grandma Recipe activates your membership.
-            Stripe checkout will plug in later.
-          </p>
-        ) : (
+        {FRIDGE_MEALS_FREE_FOR_ALL || subscribed ? (
           <p className="mt-3 text-sm text-muted">
             You have access to{" "}
             <Link href="/fridge-meals/" className="font-semibold text-accent">
               Fridge meals
             </Link>
-            .
+            {FRIDGE_MEALS_FREE_FOR_ALL ? " while this kitchen is free." : "."}
+          </p>
+        ) : (
+          <p className="mt-3 text-sm text-muted">
+            Fridge meals unlocks when Grandma Recipe activates your membership.
+            Stripe checkout will plug in later.
           </p>
         )}
       </div>

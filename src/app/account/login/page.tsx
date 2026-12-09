@@ -6,8 +6,8 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { useMemberAuth } from "@/components/member/MemberProviders";
 
-function destinationForMember(subscribed: boolean) {
-  return subscribed ? "/fridge-meals/" : "/account/";
+function destinationForMember(_subscribed: boolean) {
+  return "/fridge-meals/";
 }
 
 export default function MemberLoginPage() {
@@ -49,7 +49,7 @@ export default function MemberLoginPage() {
     <div className="rounded-2xl border border-border bg-white p-6 shadow-sm">
       <h1 className="font-serif text-3xl text-accent">Sign in</h1>
       <p className="mt-2 text-sm text-muted">
-        Access your Grandma Recipe member profile and subscribed tools.
+        Access your Grandma Recipe member profile and Fridge meals kitchen.
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <label className="block text-sm">

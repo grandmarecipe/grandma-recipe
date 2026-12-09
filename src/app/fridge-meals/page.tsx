@@ -4,7 +4,7 @@ import { FridgeMealsMemberPanel } from "@/components/member/FridgeMealsMemberPan
 export const metadata: Metadata = {
   title: "Fridge meals",
   description:
-    "VIP member kitchen: upload a fridge photo for Grandma Recipe matches and exclusive meal ideas.",
+    "Open kitchen: upload a fridge photo for Grandma Recipe matches and fresh meal ideas. Free for everyone right now.",
   robots: {
     index: false,
     follow: false,

@@ -11,6 +11,14 @@ import { hashPassword, randomToken, verifyPassword } from "./passwordUtils";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const FRIDGE_IDEA_DAILY_LIMIT = 5;
 const FRIDGE_IDEA_WINDOW_MS = 24 * 60 * 60 * 1000;
+/** Temporary free period — treat every signed-in member as subscribed. */
+const FRIDGE_MEALS_FREE_FOR_ALL = true;
+
+function memberIsSubscribed(
+  subscriptionStatus: "none" | "active" | "canceled",
+) {
+  return FRIDGE_MEALS_FREE_FOR_ALL || subscriptionStatus === "active";
+}
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -41,7 +49,7 @@ export async function getMemberSession(
     email: member.email,
     name: member.name,
     subscriptionStatus: member.subscriptionStatus,
-    subscribed: member.subscriptionStatus === "active",
+    subscribed: memberIsSubscribed(member.subscriptionStatus),
     fridgeIdeaRemaining: fridgeIdeaRemaining(member.fridgeIdeaGenerates),
     createdAt: member.createdAt,
     updatedAt: member.updatedAt,
@@ -90,11 +98,14 @@ export const signup = mutation({
 
     const now = new Date().toISOString();
     const passwordHash = await hashPassword(password);
+    const subscriptionStatus = FRIDGE_MEALS_FREE_FOR_ALL
+      ? ("active" as const)
+      : ("none" as const);
     const userId = await ctx.db.insert("members", {
       email: normalized,
       passwordHash,
       name: name?.trim() || undefined,
-      subscriptionStatus: "none",
+      subscriptionStatus,
       createdAt: now,
       updatedAt: now,
     });
@@ -111,8 +122,8 @@ export const signup = mutation({
       token,
       email: normalized,
       name: name?.trim() || undefined,
-      subscriptionStatus: "none" as const,
-      subscribed: false,
+      subscriptionStatus,
+      subscribed: memberIsSubscribed(subscriptionStatus),
     };
   },
 });
@@ -146,7 +157,7 @@ export const login = mutation({
       email: normalized,
       name: member.name,
       subscriptionStatus: member.subscriptionStatus,
-      subscribed: member.subscriptionStatus === "active",
+      subscribed: memberIsSubscribed(member.subscriptionStatus),
     };
   },
 });

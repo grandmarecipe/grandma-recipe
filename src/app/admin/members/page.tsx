@@ -25,8 +25,9 @@ export default function AdminMembersPage() {
       <div>
         <h1 className="font-serif text-3xl text-[#8b1a1a]">Members</h1>
         <p className="mt-2 max-w-2xl text-sm text-[#6b5b4f]">
-          Public signups land here with subscription off. Toggle active to unlock
-          Fridge meals. Stripe can replace this later.
+          Fridge meals is free for everyone right now, so new signups open with
+          access on. Toggle status here when paid membership returns; Stripe can
+          replace this later.
         </p>
       </div>
 

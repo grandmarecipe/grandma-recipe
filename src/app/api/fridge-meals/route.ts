@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getConvexClient } from "@/lib/convex";
 import { api } from "../../../../convex/_generated/api";
+import { FRIDGE_MEALS_FREE_FOR_ALL } from "@/lib/fridge-access";
 import {
   analyzeFridgePhoto,
   loadFridgeCatalogForMember,
@@ -23,13 +24,6 @@ export async function POST(request: NextRequest) {
   }
 
   const token = body.token?.trim();
-  if (!token) {
-    return NextResponse.json(
-      { error: "Sign in to use Fridge meals." },
-      { status: 401 },
-    );
-  }
-
   const parsed = parseFridgeImageBody(body);
   if ("error" in parsed) {
     return NextResponse.json(
@@ -39,22 +33,31 @@ export async function POST(request: NextRequest) {
   }
 
   const convex = getConvexClient();
-  const member = await convex.query(api.memberAuth.me, { token });
-  if (!member) {
-    return NextResponse.json(
-      { error: "Sign in to use Fridge meals." },
-      { status: 401 },
-    );
-  }
-  if (member.subscriptionStatus !== "active") {
-    return NextResponse.json(
-      {
-        error:
-          "Fridge meals is for subscribed members. Ask Grandma Recipe to activate your account.",
-        code: "subscription_required",
-      },
-      { status: 403 },
-    );
+
+  if (!FRIDGE_MEALS_FREE_FOR_ALL) {
+    if (!token) {
+      return NextResponse.json(
+        { error: "Sign in to use Fridge meals." },
+        { status: 401 },
+      );
+    }
+    const member = await convex.query(api.memberAuth.me, { token });
+    if (!member) {
+      return NextResponse.json(
+        { error: "Sign in to use Fridge meals." },
+        { status: 401 },
+      );
+    }
+    if (!member.subscribed) {
+      return NextResponse.json(
+        {
+          error:
+            "Fridge meals is for subscribed members. Ask Grandma Recipe to activate your account.",
+          code: "subscription_required",
+        },
+        { status: 403 },
+      );
+    }
   }
 
   try {

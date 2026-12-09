@@ -13,6 +13,10 @@ import { createPortal } from "react-dom";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useMemberAuth } from "./MemberProviders";
+import {
+  FRIDGE_MEALS_FREE_FOR_ALL,
+  memberHasFridgeAccess,
+} from "@/lib/fridge-access";
 import type {
   FridgeInventedIdea,
   FridgeMealsResult,
@@ -199,7 +203,7 @@ export function FridgeMealsMemberPanel() {
   );
 
   async function analyze() {
-    if (!token) {
+    if (!FRIDGE_MEALS_FREE_FOR_ALL && !token) {
       setError("Sign in required.");
       return;
     }
@@ -216,7 +220,7 @@ export function FridgeMealsMemberPanel() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          token,
+          ...(token ? { token } : {}),
           imageBase64,
           mimeType: file.type || "image/jpeg",
         }),
@@ -242,10 +246,17 @@ export function FridgeMealsMemberPanel() {
   }
 
   async function generateIdea(idea: FridgeInventedIdea) {
-    if (!token || generateBusy) return;
+    if (generateBusy) return;
     setActiveIdea(idea);
     setGeneratedRecipe(null);
     setGenerateError(null);
+    if (!token) {
+      setGenerateStep(null);
+      setGenerateError(
+        "Create a free account or sign in to generate and save this recipe.",
+      );
+      return;
+    }
     setGenerateBusy(true);
     setGenerateStep("Writing recipe…");
     try {
@@ -286,13 +297,13 @@ export function FridgeMealsMemberPanel() {
     return (
       <div className="fridge-vip mx-auto max-w-xl py-16 text-center">
         <p className="text-sm tracking-wide text-[#6b5b4f]">
-          Opening your member kitchen…
+          Opening your kitchen…
         </p>
       </div>
     );
   }
 
-  if (!token || !me) {
+  if (!FRIDGE_MEALS_FREE_FOR_ALL && (!token || !me)) {
     return (
       <GateShell title="Your private kitchen">
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#6b5b4f]">
@@ -312,7 +323,11 @@ export function FridgeMealsMemberPanel() {
     );
   }
 
-  if (me.subscriptionStatus !== "active") {
+  if (
+    !FRIDGE_MEALS_FREE_FOR_ALL &&
+    me &&
+    !memberHasFridgeAccess(me.subscriptionStatus)
+  ) {
     return (
       <GateShell title="Membership required">
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#6b5b4f]">
@@ -335,7 +350,9 @@ export function FridgeMealsMemberPanel() {
     );
   }
 
-  const memberName = me.name?.trim() || me.email.split("@")[0];
+  const memberName = me
+    ? me.name?.trim() || me.email.split("@")[0]
+    : null;
 
   return (
     <div className="fridge-vip mx-auto max-w-4xl space-y-8">
@@ -352,19 +369,23 @@ export function FridgeMealsMemberPanel() {
         </div>
         <div className="relative z-[2] flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <VipBadge label="VIP kitchen" />
+            <VipBadge
+              label={FRIDGE_MEALS_FREE_FOR_ALL ? "Open kitchen" : "VIP kitchen"}
+            />
             <h1 className="mt-4 font-serif text-3xl leading-tight text-[#fff8ee] sm:text-4xl md:text-[2.75rem]">
               Fridge meals
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#f0e2d0] sm:text-base">
-              Welcome back, {memberName}. Snap your fridge or pantry, and we
-              will plate matching Grandma Recipe favorites plus private meal
-              ideas from what you already have.
+              {memberName
+                ? `Welcome back, ${memberName}. Snap your fridge or pantry, and we will plate matching Grandma Recipe favorites plus private meal ideas from what you already have.`
+                : "Snap your fridge or pantry, and we will plate matching Grandma Recipe favorites plus fresh meal ideas from what you already have. Free for everyone right now."}
             </p>
           </div>
           <div className="rounded-2xl border border-[rgba(232,213,168,0.35)] bg-[rgba(0,0,0,0.28)] px-4 py-3 text-left backdrop-blur-sm">
             <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#e8d5a8]">
-              Included with membership
+              {FRIDGE_MEALS_FREE_FOR_ALL
+                ? "Free for everyone"
+                : "Included with membership"}
             </p>
             <ul className="mt-2 space-y-1.5 text-sm text-[#f6ebe0]">
               <li>Photo ingredient reading</li>
@@ -558,7 +579,9 @@ export function FridgeMealsMemberPanel() {
             <div className="flex flex-wrap gap-2 lg:justify-end">
               <button
                 type="button"
-                disabled={busy || !file || !token}
+                disabled={
+                  busy || !file || (!FRIDGE_MEALS_FREE_FOR_ALL && !token)
+                }
                 onClick={() => void analyze()}
                 className="fridge-vip-cta"
               >
@@ -680,7 +703,7 @@ export function FridgeMealsMemberPanel() {
           <section className="fridge-vip-panel p-4 sm:p-6">
             <div>
               <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#c6a15b]">
-                Member-only ideas
+                {FRIDGE_MEALS_FREE_FOR_ALL ? "Fresh ideas" : "Member-only ideas"}
               </p>
               <h2 className="mt-1 font-serif text-2xl text-[#7a1f1f]">
                 Fresh plates from your fridge
@@ -706,6 +729,7 @@ export function FridgeMealsMemberPanel() {
           step={generateStep}
           error={generateError}
           recipe={generatedRecipe}
+          needsSignIn={!token}
           onClose={closeGenerateModal}
         />
       ) : null}
@@ -1007,6 +1031,7 @@ function GenerateIdeaModal({
   step,
   error,
   recipe,
+  needsSignIn,
   onClose,
 }: {
   idea: FridgeInventedIdea;
@@ -1014,6 +1039,7 @@ function GenerateIdeaModal({
   step: string | null;
   error: string | null;
   recipe: GeneratedFridgeRecipe | null;
+  needsSignIn?: boolean;
   onClose: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
@@ -1090,9 +1116,19 @@ function GenerateIdeaModal({
           ) : null}
 
           {error ? (
-            <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-              {error}
-            </p>
+            <div className="mt-4 space-y-3 rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-sm text-red-800">
+              <p>{error}</p>
+              {needsSignIn ? (
+                <div className="flex flex-wrap gap-2">
+                  <Link href="/account/signup/" className="fridge-vip-cta !py-2">
+                    Create free account
+                  </Link>
+                  <Link href="/account/login/" className="fridge-vip-ghost !py-2">
+                    Sign in
+                  </Link>
+                </div>
+              ) : null}
+            </div>
           ) : null}
 
           {recipe ? (

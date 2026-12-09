@@ -26,7 +26,7 @@ function buildNotes(body: Body): string {
     .filter(Boolean);
 
   return [
-    "Fridge meals invented idea for a subscribed member.",
+    "Fridge meals invented idea for a member.",
     "Write a complete Grandma Recipe style homemade recipe.",
     "Never use pork or alcohol.",
     body.whyItFits?.trim()
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
       { status: 401 },
     );
   }
-  if (member.subscriptionStatus !== "active") {
+  if (!member.subscribed) {
     return NextResponse.json(
       {
         error: "An active subscription is required to generate fridge recipes.",
