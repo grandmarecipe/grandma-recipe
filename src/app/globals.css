@@ -309,6 +309,20 @@ a {
   display: block;
 }
 
+/* Signed-in admin/member: hide AdSense units and Auto Ads injects. */
+html.ads-suppressed .ad-unit,
+html.ads-suppressed ins.adsbygoogle,
+html.ads-suppressed [data-ad-status],
+html.ads-suppressed .google-auto-placed {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
 .marble-hero {
   position: relative;
   overflow: hidden;

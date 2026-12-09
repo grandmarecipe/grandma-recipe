@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ADSENSE_READY_EVENT } from "@/components/AdSenseLoader";
 import { ADSENSE_CLIENT, type AdSenseSlotId } from "@/lib/adsense";
+import { ADMIN_SESSION_EVENT } from "@/lib/admin-session";
+import { MEMBER_SESSION_EVENT } from "@/lib/member-session";
+import {
+  applyAdsSuppressionClass,
+  shouldSuppressAds,
+} from "@/lib/ads-suppression";
 
 declare global {
   interface Window {
@@ -31,8 +37,8 @@ function pushAd() {
 }
 
 /**
- * Manual AdSense unit. Always in the DOM so Google can fill;
- * Consent Mode (not this component) controls personalization.
+ * Manual AdSense unit for public visitors.
+ * Hidden for signed-in admins and members.
  */
 export function AdUnit({
   slot,
@@ -41,8 +47,26 @@ export function AdUnit({
   className = "",
 }: AdUnitProps) {
   const pathname = usePathname();
+  const [suppressed, setSuppressed] = useState(true);
 
   useEffect(() => {
+    function refresh() {
+      setSuppressed(applyAdsSuppressionClass());
+    }
+    refresh();
+    window.addEventListener(ADMIN_SESSION_EVENT, refresh);
+    window.addEventListener(MEMBER_SESSION_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(ADMIN_SESSION_EVENT, refresh);
+      window.removeEventListener(MEMBER_SESSION_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (suppressed || shouldSuppressAds()) return;
+
     function tryPush() {
       if (document.getElementById("adsense-script")) {
         pushAd();
@@ -52,7 +76,9 @@ export function AdUnit({
     tryPush();
     window.addEventListener(ADSENSE_READY_EVENT, tryPush);
     return () => window.removeEventListener(ADSENSE_READY_EVENT, tryPush);
-  }, [pathname, slot]);
+  }, [pathname, slot, suppressed]);
+
+  if (suppressed) return null;
 
   return (
     <div

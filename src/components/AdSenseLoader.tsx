@@ -2,6 +2,12 @@
 
 import { useEffect } from "react";
 import { ADSENSE_CLIENT } from "@/lib/adsense";
+import { ADMIN_SESSION_EVENT } from "@/lib/admin-session";
+import { MEMBER_SESSION_EVENT } from "@/lib/member-session";
+import {
+  applyAdsSuppressionClass,
+  shouldSuppressAds,
+} from "@/lib/ads-suppression";
 
 export const ADSENSE_READY_EVENT = "grandma-recipe-adsense-ready";
 
@@ -38,41 +44,72 @@ function loadAdSenseScript() {
 }
 
 /**
- * Loads AdSense on every visit (Auto Ads + pageviews), after idle so LCP
- * stays clean.
+ * Loads AdSense after idle for public visitors only.
+ * Admins and signed-in members never get the AdSense script or visible units.
  *
- * Google requires Consent Mode (see AdSenseConsent + cookie banner):
- * - Before Accept → consent denied → limited / non-personalized ads where allowed
- * - After Accept advertising → personalized ads
- * Do not withhold this script until Accept — that wiped impressions earlier.
+ * Google Consent Mode still applies for public visitors
+ * (see AdSenseConsent + cookie banner).
  */
 export function AdSenseLoader() {
   useEffect(() => {
     let cancelled = false;
-    const start = () => {
-      if (!cancelled) loadAdSenseScript();
-    };
+    let idleId: number | undefined;
+    let timer: number | undefined;
 
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (
-        callback: IdleRequestCallback,
-        options?: IdleRequestOptions,
-      ) => number;
-      cancelIdleCallback?: (handle: number) => void;
-    };
-
-    if (typeof idleWindow.requestIdleCallback === "function") {
-      const id = idleWindow.requestIdleCallback(start, { timeout: 2500 });
-      return () => {
-        cancelled = true;
-        idleWindow.cancelIdleCallback?.(id);
+    const clearPending = () => {
+      const idleWindow = window as Window & {
+        cancelIdleCallback?: (handle: number) => void;
       };
-    }
+      if (idleId !== undefined) idleWindow.cancelIdleCallback?.(idleId);
+      if (timer !== undefined) window.clearTimeout(timer);
+      idleId = undefined;
+      timer = undefined;
+    };
 
-    const timer = window.setTimeout(start, 1200);
+    const startLoad = () => {
+      if (cancelled || shouldSuppressAds()) return;
+      loadAdSenseScript();
+    };
+
+    const scheduleLoad = () => {
+      clearPending();
+      const suppress = applyAdsSuppressionClass();
+      if (suppress || cancelled) return;
+
+      const idleWindow = window as Window & {
+        requestIdleCallback?: (
+          callback: IdleRequestCallback,
+          options?: IdleRequestOptions,
+        ) => number;
+      };
+
+      if (typeof idleWindow.requestIdleCallback === "function") {
+        idleId = idleWindow.requestIdleCallback(startLoad, { timeout: 2500 });
+        return;
+      }
+      timer = window.setTimeout(startLoad, 1200);
+    };
+
+    const onSessionChange = () => {
+      const suppress = applyAdsSuppressionClass();
+      if (suppress) {
+        clearPending();
+        return;
+      }
+      scheduleLoad();
+    };
+
+    scheduleLoad();
+    window.addEventListener(ADMIN_SESSION_EVENT, onSessionChange);
+    window.addEventListener(MEMBER_SESSION_EVENT, onSessionChange);
+    window.addEventListener("storage", onSessionChange);
+
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      clearPending();
+      window.removeEventListener(ADMIN_SESSION_EVENT, onSessionChange);
+      window.removeEventListener(MEMBER_SESSION_EVENT, onSessionChange);
+      window.removeEventListener("storage", onSessionChange);
     };
   }, []);
 
