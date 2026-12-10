@@ -111,8 +111,9 @@ const recipeSlugRedirects = [
 
 /**
  * Security headers + CSP.
- * AdSense must never be blocked by CSP — use broad Google advertising
- * wildcards. Cookie Consent Mode (not CSP) controls personalization.
+ * AdSense and Ezoic must never be blocked by CSP. Ezoic loads ad partners
+ * from an open-ended set of hosts, so scripts, frames and requests allow any
+ * HTTPS origin. Cookie Consent Mode (not CSP) controls personalization.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -125,6 +126,7 @@ const contentSecurityPolicy = [
   [
     "script-src",
     "'self'",
+    "https:",
     "'unsafe-inline'",
     "'unsafe-eval'",
     "https://*.googlesyndication.com",
@@ -140,6 +142,7 @@ const contentSecurityPolicy = [
   [
     "script-src-elem",
     "'self'",
+    "https:",
     "'unsafe-inline'",
     "'unsafe-eval'",
     "https://*.googlesyndication.com",
@@ -152,12 +155,13 @@ const contentSecurityPolicy = [
     "https://*.adtrafficquality.google",
     "https://*.googletagmanager.com",
   ].join(" "),
-  "style-src 'self' 'unsafe-inline' https://*.googlesyndication.com https://*.googleapis.com https://fonts.googleapis.com",
+  "style-src 'self' https: 'unsafe-inline' https://*.googlesyndication.com https://*.googleapis.com https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data: https://fonts.gstatic.com https://*.gstatic.com",
+  "font-src 'self' https: data: https://fonts.gstatic.com https://*.gstatic.com",
   [
     "connect-src",
     "'self'",
+    "https:",
     "https://api.statsig.com",
     "https://featuregates.org",
     "https://statsigapi.net",
@@ -189,6 +193,7 @@ const contentSecurityPolicy = [
   [
     "frame-src",
     "'self'",
+    "https:",
     "https://*.googletagmanager.com",
     "https://*.googlesyndication.com",
     "https://*.googleadservices.com",
@@ -199,7 +204,7 @@ const contentSecurityPolicy = [
     "https://*.adtrafficquality.google",
     "https://fundingchoicesmessages.google.com",
   ].join(" "),
-  "worker-src 'self' blob: https://*.googlesyndication.com",
+  "worker-src 'self' https: blob: https://*.googlesyndication.com",
   "media-src 'self' https: data: blob:",
 ].join("; ");
 
