@@ -18,6 +18,7 @@ import type * as memberAuth from "../memberAuth.js";
 import type * as passwordUtils from "../passwordUtils.js";
 import type * as ratings from "../ratings.js";
 import type * as reviews from "../reviews.js";
+import type * as savedRecipes from "../savedRecipes.js";
 import type * as scheduledPublish from "../scheduledPublish.js";
 
 import type {
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   passwordUtils: typeof passwordUtils;
   ratings: typeof ratings;
   reviews: typeof reviews;
+  savedRecipes: typeof savedRecipes;
   scheduledPublish: typeof scheduledPublish;
 }>;
 

@@ -155,6 +155,18 @@ export default defineSchema({
     .index("by_token", ["token"])
     .index("by_user", ["userId"]),
 
+  /** Recipes a subscribed member saved from the public site. */
+  savedRecipes: defineTable({
+    memberId: v.id("members"),
+    slug: v.string(),
+    title: v.string(),
+    category: v.optional(categorySlug),
+    featuredImage: v.optional(v.string()),
+    savedAt: v.number(),
+  })
+    .index("by_member_slug", ["memberId", "slug"])
+    .index("by_member_savedAt", ["memberId", "savedAt"]),
+
   /**
    * CMS articles. Published ones override/add to filesystem recipes
    * on the public site. Heavy body fields live in articleBodies.

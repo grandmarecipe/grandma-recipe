@@ -136,7 +136,11 @@ export function MobileBottomNav() {
                 >
                   {item.icon}
                 </span>
-                <span className="max-w-full truncate">{item.label}</span>
+                <span
+                  className={`max-w-full truncate ${active ? "!text-white" : ""}`}
+                >
+                  {item.label}
+                </span>
               </Link>
             </li>
           );

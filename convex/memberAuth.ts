@@ -11,8 +11,8 @@ import { hashPassword, randomToken, verifyPassword } from "./passwordUtils";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const FRIDGE_IDEA_DAILY_LIMIT = 5;
 const FRIDGE_IDEA_WINDOW_MS = 24 * 60 * 60 * 1000;
-/** Temporary free period — treat every signed-in member as subscribed. */
-const FRIDGE_MEALS_FREE_FOR_ALL = true;
+/** Free period flag — keep in sync with src/lib/fridge-access.ts */
+const FRIDGE_MEALS_FREE_FOR_ALL = false;
 
 function memberIsSubscribed(
   subscriptionStatus: "none" | "active" | "canceled",
@@ -63,7 +63,9 @@ export async function requireSubscribedMember(
   const member = await getMemberSession(ctx, token);
   if (!member) throw new Error("Unauthorized. Please sign in.");
   if (!member.subscribed) {
-    throw new Error("An active subscription is required for Fridge Meals.");
+    throw new Error(
+      "An active membership is required for Kitchen, Fridge meals, and saved recipes.",
+    );
   }
   return member;
 }

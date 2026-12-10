@@ -4,7 +4,7 @@ import { FridgeMealsMemberPanel } from "@/components/member/FridgeMealsMemberPan
 export const metadata: Metadata = {
   title: "Fridge meals",
   description:
-    "Open kitchen: upload a fridge photo for Grandma Recipe matches and fresh meal ideas. Free for everyone right now.",
+    "Member kitchen: upload a fridge photo for Grandma Recipe matches and fresh meal ideas.",
   robots: {
     index: false,
     follow: false,
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function FridgeMealsPage() {
   return (
-    <div className="relative overflow-hidden px-4 pb-16 pt-8 sm:pb-20 sm:pt-10">
+    <div className="relative overflow-hidden">
       <FridgeMealsMemberPanel />
     </div>
   );

@@ -1,21 +1,35 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useMemberAuth } from "@/components/member/MemberProviders";
-import { FRIDGE_MEALS_FREE_FOR_ALL } from "@/lib/fridge-access";
+
+type AccountTab = "profile" | "saved" | "fridge";
 
 export default function MemberAccountPage() {
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const tab: AccountTab = useMemo(() => {
+    if (tabParam === "saved" || tabParam === "fridge") return tabParam;
+    return "profile";
+  }, [tabParam]);
+
   const { token, ready, setSession, name: storedName } = useMemberAuth();
   const me = useQuery(api.memberAuth.me, token ? { token } : "skip");
   const fridgeIdeas = useQuery(
     api.articles.listFridgeIdeasForMember,
     token && me?.subscribed ? { token } : "skip",
   );
-  const logout = useMutation(api.memberAuth.logout);
+  const savedRecipes = useQuery(
+    api.savedRecipes.listForMember,
+    token && me?.subscribed ? { token } : "skip",
+  );
   const updateProfile = useMutation(api.memberAuth.updateProfile);
+  const unsave = useMutation(api.savedRecipes.unsave);
   const [name, setName] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,10 +55,13 @@ export default function MemberAccountPage() {
     if (!me || redirectingRef.current) return;
     const previous = previousStatusRef.current;
     previousStatusRef.current = me.subscriptionStatus;
-    // When membership flips to active (admin Activate, later Stripe), open VIP kitchen.
-    if (previous !== null && previous !== "active" && me.subscriptionStatus === "active") {
+    if (
+      previous !== null &&
+      previous !== "active" &&
+      me.subscriptionStatus === "active"
+    ) {
       redirectingRef.current = true;
-      window.location.assign("/fridge-meals/");
+      window.location.assign("/kitchen/");
     }
   }, [me]);
 
@@ -74,16 +91,13 @@ export default function MemberAccountPage() {
     }
   }
 
-  async function onLogout() {
-    if (token) {
-      try {
-        await logout({ token });
-      } catch {
-        // clear local session anyway
-      }
+  async function onUnsave(slug: string) {
+    if (!token) return;
+    try {
+      await unsave({ token, slug });
+    } catch {
+      // ignore
     }
-    setSession(null);
-    window.location.assign("/account/login/");
   }
 
   if (!ready || !token || me === undefined) {
@@ -102,108 +116,117 @@ export default function MemberAccountPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-white p-6 shadow-sm">
-        <h1 className="font-serif text-3xl text-accent">Your account</h1>
-        <p className="mt-2 text-sm text-muted">{me.email}</p>
-        <p className="mt-3 inline-flex rounded-full border border-border px-3 py-1 text-xs font-semibold">
-          {FRIDGE_MEALS_FREE_FOR_ALL
-            ? "Fridge meals: free for everyone"
-            : subscribed
-              ? "Subscription: active"
-              : me.subscriptionStatus === "canceled"
-                ? "Subscription: canceled"
-                : "Subscription: not active yet"}
-        </p>
-        {FRIDGE_MEALS_FREE_FOR_ALL || subscribed ? (
-          <p className="mt-3 text-sm text-muted">
-            You have access to{" "}
-            <Link href="/fridge-meals/" className="font-semibold text-accent">
-              Fridge meals
-            </Link>
-            {FRIDGE_MEALS_FREE_FOR_ALL ? " while this kitchen is free." : "."}
-          </p>
-        ) : (
-          <p className="mt-3 text-sm text-muted">
-            Fridge meals unlocks when Grandma Recipe activates your membership.
-            Stripe checkout will plug in later.
-          </p>
-        )}
-      </div>
+      {tab === "profile" ? (
+        <>
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-sm">
+            <h1 className="font-serif text-3xl text-accent">Profile</h1>
+            <p className="mt-2 text-sm text-muted">{me.email}</p>
+            <p className="mt-3 inline-flex rounded-full border border-border px-3 py-1 text-xs font-semibold">
+              {subscribed
+                ? "Membership: active"
+                : me.subscriptionStatus === "canceled"
+                  ? "Membership: canceled"
+                  : "Membership: not active yet"}
+            </p>
+            {subscribed ? (
+              <p className="mt-3 text-sm text-muted">
+                Use the sidebar to open Kitchen, Fridge meals, and your saved
+                recipes.
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-muted">
+                Kitchen, Fridge meals, and saved recipes unlock when Grandma
+                Recipe activates your membership.
+              </p>
+            )}
+          </div>
 
-      <form
-        onSubmit={onSave}
-        className="space-y-4 rounded-2xl border border-border bg-white p-6 shadow-sm"
-      >
-        <h2 className="font-serif text-xl text-accent">Profile</h2>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold">Display name</span>
-          <input
-            type="text"
-            autoComplete="name"
-            className="w-full rounded-xl border border-border px-3 py-2.5"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        {error ? <p className="text-sm text-red-700">{error}</p> : null}
-        {message ? <p className="text-sm text-[#5a822b]">{message}</p> : null}
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-full bg-[#5a822b] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          {busy ? "Saving…" : "Save profile"}
-        </button>
-      </form>
+          <form
+            onSubmit={onSave}
+            className="space-y-4 rounded-2xl border border-border bg-white p-6 shadow-sm"
+          >
+            <h2 className="font-serif text-xl text-accent">Display name</h2>
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-semibold">Name</span>
+              <input
+                type="text"
+                autoComplete="name"
+                className="w-full rounded-xl border border-border px-3 py-2.5"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
+            {error ? <p className="text-sm text-red-700">{error}</p> : null}
+            {message ? <p className="text-sm text-[#5a822b]">{message}</p> : null}
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-full bg-[#5a822b] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {busy ? "Saving…" : "Save profile"}
+            </button>
+          </form>
+        </>
+      ) : null}
 
-      {subscribed ? (
+      {tab === "saved" ? (
         <div className="space-y-3 rounded-2xl border border-border bg-white p-6 shadow-sm">
-          <h2 className="font-serif text-xl text-accent">
-            Your fridge recipe ideas
-          </h2>
-          <p className="text-sm text-muted">
-            When Grandma Millie&apos;s kitchen finishes a recipe from your fridge
-            ideas, the public link appears here.
-          </p>
-          {fridgeIdeas === undefined ? (
-            <p className="text-sm text-muted">Loading your ideas…</p>
-          ) : fridgeIdeas.length === 0 ? (
-            <p className="text-sm text-muted">
-              No fridge ideas yet.{" "}
-              <Link href="/fridge-meals/" className="font-semibold text-accent">
-                Open Fridge meals
-              </Link>{" "}
-              to generate one.
+          <h1 className="font-serif text-3xl text-accent">Saved recipes</h1>
+          {!subscribed ? (
+            <p className="mt-2 text-sm text-muted">
+              Activate membership to save recipes from the site into this tab.
+            </p>
+          ) : savedRecipes === undefined ? (
+            <p className="mt-2 text-sm text-muted">Loading saved recipes…</p>
+          ) : savedRecipes.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">
+              No saved recipes yet. Open any recipe and tap Save recipe.
             </p>
           ) : (
-            <ul className="space-y-3">
-              {fridgeIdeas.map((idea) => (
+            <ul className="mt-4 space-y-3">
+              {savedRecipes.map((item) => (
                 <li
-                  key={idea.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#f0e6da] bg-[#fffdf9] px-3 py-3"
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#f0e6da] bg-[#fffdf9] px-3 py-3"
                 >
-                  <div>
-                    <div className="font-semibold text-foreground">
-                      {idea.title}
-                    </div>
-                    <div className="text-xs text-muted">
-                      {idea.status === "published"
-                        ? "Ready on Grandma Recipe"
-                        : "Grandma Millie is preparing this for the site"}
+                  <div className="flex min-w-0 items-center gap-3">
+                    {item.featuredImage ? (
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+                        <Image
+                          src={item.featuredImage}
+                          alt=""
+                          fill
+                          className="object-cover"
+                          sizes="56px"
+                        />
+                      </div>
+                    ) : null}
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-foreground">
+                        {item.title}
+                      </div>
+                      {item.category ? (
+                        <div className="text-xs capitalize text-muted">
+                          {item.category}
+                        </div>
+                      ) : null}
                     </div>
                   </div>
-                  {idea.status === "published" ? (
+                  <div className="flex flex-wrap gap-2">
                     <Link
-                      href={`/${idea.slug}/`}
+                      href={`/${item.slug}/`}
                       className="rounded-full bg-[#5a822b] px-3 py-1.5 text-xs font-semibold text-white"
                     >
-                      Open recipe
+                      Open
                     </Link>
-                  ) : (
-                    <span className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted">
-                      Coming soon
-                    </span>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => void onUnsave(item.slug)}
+                      className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted hover:border-accent hover:text-accent"
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -211,21 +234,69 @@ export default function MemberAccountPage() {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href="/fridge-meals/"
-          className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:border-accent hover:text-accent"
-        >
-          Fridge meals
-        </Link>
-        <button
-          type="button"
-          onClick={() => void onLogout()}
-          className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-muted hover:border-accent hover:text-accent"
-        >
-          Sign out
-        </button>
-      </div>
+      {tab === "fridge" ? (
+        <div className="space-y-3 rounded-2xl border border-border bg-white p-6 shadow-sm">
+          <h1 className="font-serif text-3xl text-accent">Fridge ideas</h1>
+          {!subscribed ? (
+            <p className="mt-2 text-sm text-muted">
+              Membership unlocks Fridge meals idea drafts here.
+            </p>
+          ) : (
+            <>
+              <p className="mt-2 text-sm text-muted">
+                When Grandma Millie&apos;s kitchen finishes a recipe from your
+                fridge ideas, the public link appears here.
+              </p>
+              {fridgeIdeas === undefined ? (
+                <p className="text-sm text-muted">Loading your ideas…</p>
+              ) : fridgeIdeas.length === 0 ? (
+                <p className="text-sm text-muted">
+                  No fridge ideas yet. Open{" "}
+                  <Link
+                    href="/fridge-meals/"
+                    className="font-semibold text-accent"
+                  >
+                    Fridge meals
+                  </Link>{" "}
+                  from the sidebar to generate one.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {fridgeIdeas.map((idea) => (
+                    <li
+                      key={idea.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#f0e6da] bg-[#fffdf9] px-3 py-3"
+                    >
+                      <div>
+                        <div className="font-semibold text-foreground">
+                          {idea.title}
+                        </div>
+                        <div className="text-xs text-muted">
+                          {idea.status === "published"
+                            ? "Ready on Grandma Recipe"
+                            : "Grandma Millie is preparing this for the site"}
+                        </div>
+                      </div>
+                      {idea.status === "published" ? (
+                        <Link
+                          href={`/${idea.slug}/`}
+                          className="rounded-full bg-[#5a822b] px-3 py-1.5 text-xs font-semibold text-white"
+                        >
+                          Open recipe
+                        </Link>
+                      ) : (
+                        <span className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted">
+                          Coming soon
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

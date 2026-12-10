@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MemberShell } from "@/components/member/MemberShell";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -13,7 +14,5 @@ export default function AccountLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="mx-auto max-w-lg px-4 py-10 sm:py-14">{children}</div>
-  );
+  return <MemberShell>{children}</MemberShell>;
 }

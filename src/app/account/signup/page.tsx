@@ -16,7 +16,7 @@ export default function MemberSignupPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (ready && token) window.location.replace("/fridge-meals/");
+    if (ready && token) window.location.replace("/account/");
   }, [ready, token]);
 
 
@@ -35,7 +35,9 @@ export default function MemberSignupPage() {
         email: result.email,
         name: result.name || null,
       });
-      window.location.assign("/fridge-meals/");
+      window.location.assign(
+        result.subscribed ? "/kitchen/" : "/account/",
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign up failed.");
     } finally {
@@ -47,8 +49,8 @@ export default function MemberSignupPage() {
     <div className="rounded-2xl border border-border bg-white p-6 shadow-sm">
       <h1 className="font-serif text-3xl text-accent">Create your account</h1>
       <p className="mt-2 text-sm text-muted">
-        Sign up free to save fridge meal ideas to your kitchen. Fridge meals is
-        open for everyone right now.
+        Create a free account. Kitchen, Fridge meals, and saved recipes unlock
+        when Grandma Recipe activates your membership.
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <label className="block text-sm">

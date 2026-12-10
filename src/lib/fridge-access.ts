@@ -1,8 +1,8 @@
 /**
- * Temporary free period: Fridge meals kitchen is open to everyone.
- * Flip to false when paid subscriptions go live.
+ * Free period flag. When false, Fridge meals / Kitchen / Save require
+ * an active membership (admin Activate until Stripe).
  */
-export const FRIDGE_MEALS_FREE_FOR_ALL = true;
+export const FRIDGE_MEALS_FREE_FOR_ALL = false;
 
 export function memberHasFridgeAccess(
   subscriptionStatus?: string | null,

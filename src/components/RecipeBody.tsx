@@ -29,6 +29,7 @@ import {
 } from "@/lib/amazon-affiliates";
 import { AdUnit } from "./AdUnit";
 import { AmazonAffiliateProductList } from "./AmazonAffiliateProduct";
+import { SaveRecipeButton } from "./member/SaveRecipeButton";
 import { RecipeAuthorCard } from "./RecipeAuthorCard";
 import { RecipeCardDetails } from "./RecipeCardDetails";
 import { RecipeComments } from "./RecipeComments";
@@ -102,7 +103,6 @@ export function RecipeBody({
   const hasNutrition = Boolean(
     recipe.calories || (notes?.nutrition && notes.nutrition.length > 0),
   );
-
   return (
     <>
       {!preview ? (
@@ -123,12 +123,20 @@ export function RecipeBody({
                   Recipe card
                 </h2>
                 {!preview ? (
-                  <Link
-                    href={`/print/${recipe.slug}/`}
-                    className="rounded-full border border-border bg-[#fffdf9] px-4 py-2 text-sm font-semibold text-accent transition hover:border-accent hover:text-accent-dark"
-                  >
-                    Print / PDF
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SaveRecipeButton
+                      slug={recipe.slug}
+                      title={recipe.title}
+                      category={recipe.category}
+                      featuredImage={recipe.featuredImage}
+                    />
+                    <Link
+                      href={`/print/${recipe.slug}/`}
+                      className="rounded-full border border-border bg-[#fffdf9] px-4 py-2 text-sm font-semibold text-accent transition hover:border-accent hover:text-accent-dark"
+                    >
+                      Print / PDF
+                    </Link>
+                  </div>
                 ) : null}
               </div>
               <p className="mt-2 font-serif text-2xl text-accent-dark">
@@ -238,7 +246,7 @@ export function RecipeBody({
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent font-semibold !text-white">
                         {index + 1}
                       </span>
-                      <p className="text-lg leading-relaxed text-muted">
+                      <p className="min-w-0 flex-1 text-lg leading-relaxed text-muted">
                         {step}
                       </p>
                     </li>
