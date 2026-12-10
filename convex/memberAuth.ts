@@ -12,7 +12,7 @@ const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const FRIDGE_IDEA_DAILY_LIMIT = 5;
 const FRIDGE_IDEA_WINDOW_MS = 24 * 60 * 60 * 1000;
 /** Free period flag — keep in sync with src/lib/fridge-access.ts */
-const FRIDGE_MEALS_FREE_FOR_ALL = false;
+const FRIDGE_MEALS_FREE_FOR_ALL = true;
 
 function memberIsSubscribed(
   subscriptionStatus: "none" | "active" | "canceled",

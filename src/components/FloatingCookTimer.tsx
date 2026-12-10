@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useOptionalMemberAuth } from "@/components/member/MemberProviders";
 
 function formatCountdown(totalSeconds: number) {
   const m = Math.floor(totalSeconds / 60);
@@ -45,6 +46,7 @@ const QUICK_MINUTES = [1, 3, 5, 10, 15, 20, 30, 45, 60];
 
 export function FloatingCookTimer() {
   const pathname = usePathname();
+  const memberAuth = useOptionalMemberAuth();
   const [open, setOpen] = useState(false);
   const [minutes, setMinutes] = useState(10);
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -52,6 +54,7 @@ export function FloatingCookTimer() {
   const endAtRef = useRef<number | null>(null);
 
   const running = remaining !== null && remaining > 0;
+  const loggedIn = Boolean(memberAuth?.ready && memberAuth.token);
   const hideOnPrint = pathname.startsWith("/print");
   const hideOnAdmin = pathname.startsWith("/admin");
 
@@ -91,7 +94,7 @@ export function FloatingCookTimer() {
     setDone(false);
   }
 
-  if (hideOnPrint || hideOnAdmin) return null;
+  if (!loggedIn || hideOnPrint || hideOnAdmin) return null;
 
   return (
     <div className="no-print fixed bottom-[5.25rem] right-3 z-[65] flex flex-col items-end gap-2 lg:bottom-5 lg:right-5">

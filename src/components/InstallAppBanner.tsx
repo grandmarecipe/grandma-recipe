@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useOptionalMemberAuth } from "@/components/member/MemberProviders";
 
 const STORAGE_KEY = "grandma-install-banner-dismissed-v1";
 
@@ -24,6 +25,8 @@ function isStandalone() {
 }
 
 export function InstallAppBanner() {
+  const memberAuth = useOptionalMemberAuth();
+  const loggedIn = Boolean(memberAuth?.ready && memberAuth.token);
   const [visible, setVisible] = useState(false);
   const [iosHelp, setIosHelp] = useState(false);
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(
@@ -32,6 +35,10 @@ export function InstallAppBanner() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!loggedIn) {
+      setVisible(false);
+      return;
+    }
     if (isStandalone()) return;
     if (localStorage.getItem(STORAGE_KEY) === "1") return;
 
@@ -57,7 +64,7 @@ export function InstallAppBanner() {
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
     };
-  }, []);
+  }, [loggedIn]);
 
   function dismiss() {
     localStorage.setItem(STORAGE_KEY, "1");
@@ -85,7 +92,7 @@ export function InstallAppBanner() {
     dismiss();
   }
 
-  if (!visible) return null;
+  if (!loggedIn || !visible) return null;
 
   return (
     <div className="no-print fixed inset-x-0 bottom-[4.75rem] z-[60] px-3 lg:bottom-4">

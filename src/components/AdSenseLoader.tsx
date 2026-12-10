@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { ADSENSE_CLIENT } from "@/lib/adsense";
 import { ADMIN_SESSION_EVENT } from "@/lib/admin-session";
 import { MEMBER_SESSION_EVENT } from "@/lib/member-session";
@@ -51,6 +52,8 @@ function loadAdSenseScript() {
  * (see AdSenseConsent + cookie banner).
  */
 export function AdSenseLoader() {
+  const pathname = usePathname();
+
   useEffect(() => {
     let cancelled = false;
     let idleId: number | undefined;
@@ -111,7 +114,7 @@ export function AdSenseLoader() {
       window.removeEventListener(MEMBER_SESSION_EVENT, onSessionChange);
       window.removeEventListener("storage", onSessionChange);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
