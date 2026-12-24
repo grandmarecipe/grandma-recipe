@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getConvexClient } from "@/lib/convex";
 import { api } from "../../../../convex/_generated/api";
-import { FRIDGE_MEALS_FREE_FOR_ALL } from "@/lib/fridge-access";
 import {
   analyzeFridgePhoto,
   loadFridgeCatalogForMember,
@@ -23,41 +22,48 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  const token = body.token?.trim();
-  const parsed = parseFridgeImageBody(body);
-  if ("error" in parsed) {
+  // Free membership bypasses payment, never authentication. Verify the session
+  // before parsing a photo, loading the catalog or making any paid AI call.
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
+  if (!token) {
     return NextResponse.json(
-      { error: parsed.error },
-      { status: parsed.status },
+      { error: "Sign in to use Fridge meals." },
+      { status: 401 },
     );
   }
 
   const convex = getConvexClient();
-
-  if (!FRIDGE_MEALS_FREE_FOR_ALL) {
-    if (!token) {
-      return NextResponse.json(
-        { error: "Sign in to use Fridge meals." },
-        { status: 401 },
-      );
-    }
-    const member = await convex.query(api.memberAuth.me, { token });
-    if (!member) {
-      return NextResponse.json(
-        { error: "Sign in to use Fridge meals." },
-        { status: 401 },
-      );
-    }
-    if (!member.subscribed) {
-      return NextResponse.json(
-        {
-          error:
-            "Fridge meals is for subscribed members. Ask Grandma Recipe to activate your account.",
-          code: "subscription_required",
-        },
-        { status: 403 },
-      );
-    }
+  let member;
+  try {
+    member = await convex.query(api.memberAuth.me, { token });
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to verify your session. Please try again." },
+      { status: 503 },
+    );
+  }
+  if (!member) {
+    return NextResponse.json(
+      { error: "Sign in to use Fridge meals." },
+      { status: 401 },
+    );
+  }
+  if (!member.subscribed) {
+    return NextResponse.json(
+      {
+        error: "An active membership is required to use Fridge meals.",
+        code: "subscription_required",
+      },
+      { status: 403 },
+    );
+  }
+  if ((body.imageBase64 !== undefined && typeof body.imageBase64 !== "string")
+    || (body.mimeType !== undefined && typeof body.mimeType !== "string")) {
+    return NextResponse.json({ error: "Invalid image data." }, { status: 400 });
+  }
+  const parsed = parseFridgeImageBody(body);
+  if ("error" in parsed) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   }
 
   try {
@@ -68,11 +74,9 @@ export async function POST(request: NextRequest) {
       catalog,
     });
     return NextResponse.json(result);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      {
-        error: err instanceof Error ? err.message : "Fridge analysis failed.",
-      },
+      { error: "Unable to analyze this photo. Please try again later." },
       { status: 500 },
     );
   }

@@ -1,0 +1,9 @@
+---
+description: Member-only AI access during free membership
+alwaysApply: true
+---
+
+- Free membership waives payment, never sign-in. Kitchen, Fridge meals, photo analysis and recipe generation require a valid member session.
+- Enforce access in server routes before catalog reads or paid AI calls; a client-side gate alone is insufficient. Keep the sign-in gate visible even while `FRIDGE_MEALS_FREE_FOR_ALL` is true.
+- Keep OpenAI keys server-only. Never return provider error bodies, tokens or keys in member-facing responses.
+- Do not change, cancel or delete member accounts based only on unusual names. Account identity and generation activity require evidence.

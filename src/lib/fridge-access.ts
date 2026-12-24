@@ -1,6 +1,6 @@
 /**
- * Free period flag. When false, Fridge meals / Kitchen / Save require
- * an active membership (admin Activate until Stripe).
+ * Free period flag for signed-in members only. Authentication is always
+ * required; when false, members also need an active subscription.
  */
 export const FRIDGE_MEALS_FREE_FOR_ALL = true;
 

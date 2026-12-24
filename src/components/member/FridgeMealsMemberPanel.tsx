@@ -195,7 +195,7 @@ export function FridgeMealsMemberPanel() {
   );
 
   async function analyze() {
-    if (!FRIDGE_MEALS_FREE_FOR_ALL && !token) {
+    if (!token || !me) {
       setError("Sign in required.");
       return;
     }
@@ -212,7 +212,7 @@ export function FridgeMealsMemberPanel() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...(token ? { token } : {}),
+          token,
           imageBase64: compressed.base64,
           mimeType: compressed.mimeType,
         }),
@@ -292,13 +292,13 @@ export function FridgeMealsMemberPanel() {
     );
   }
 
-  if (!FRIDGE_MEALS_FREE_FOR_ALL && (!token || !me)) {
+  if (!token || !me) {
     return (
       <GateShell title="Your private kitchen">
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#6b5b4f]">
-          Fridge meals is a premium Grandma Recipe perk. Sign in to turn a
+          Sign in with your Grandma Recipe account to turn a
           fridge photo into recipes from our kitchen and fresh ideas just for
-          you.
+          you. {FRIDGE_MEALS_FREE_FOR_ALL ? "Membership is free for now." : "An active membership is required."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/account/login/" className="fridge-vip-cta">
@@ -570,7 +570,7 @@ export function FridgeMealsMemberPanel() {
               <button
                 type="button"
                 disabled={
-                  busy || !file || (!FRIDGE_MEALS_FREE_FOR_ALL && !token)
+                  busy || !file || !token || !me
                 }
                 onClick={() => void analyze()}
                 className="fridge-vip-cta"

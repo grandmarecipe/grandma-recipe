@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { useMemberAuth } from "@/components/member/MemberProviders";
+import { FRIDGE_MEALS_FREE_FOR_ALL } from "@/lib/fridge-access";
 
 export default function MemberSignupPage() {
   const signup = useMutation(api.memberAuth.signup);
@@ -49,8 +50,9 @@ export default function MemberSignupPage() {
     <div className="rounded-2xl border border-border bg-white p-6 shadow-sm">
       <h1 className="font-serif text-3xl text-accent">Create your account</h1>
       <p className="mt-2 text-sm text-muted">
-        Create a free account. Kitchen, Fridge meals, and saved recipes unlock
-        when Grandma Recipe activates your membership.
+        {FRIDGE_MEALS_FREE_FOR_ALL
+          ? "Create a free account to use Kitchen, Fridge meals, and saved recipes. Sign in whenever you return."
+          : "Create a free account. Kitchen, Fridge meals, and saved recipes unlock when Grandma Recipe activates your membership."}
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <label className="block text-sm">
