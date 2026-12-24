@@ -5,6 +5,7 @@ import { isBlockedFoodTerm } from "@/lib/fridge-meals";
 import { generateArticleFromInput } from "@/lib/generate-article-core";
 import { getRecipeBySlug } from "@/lib/content";
 import { slugifyTitle } from "@/lib/article-generate-prompts";
+import { reserveMemberAi } from "@/lib/member-ai-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -16,6 +17,11 @@ type Body = {
   missingOptionalIngredients?: string[];
   fridgeIngredients?: string[];
 };
+
+function validIngredients(value: unknown): boolean {
+  return value === undefined || (Array.isArray(value) && value.length <= 50
+    && value.every(item => typeof item === "string" && item.length <= 200));
+}
 
 function buildNotes(body: Body): string {
   const extras = (body.missingOptionalIngredients || [])
@@ -48,7 +54,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  const token = body.token?.trim();
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
   if (!token) {
     return NextResponse.json(
       { error: "Sign in to generate a recipe." },
@@ -56,6 +62,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if ((body.title !== undefined && typeof body.title !== "string")
+    || (body.whyItFits !== undefined && typeof body.whyItFits !== "string")
+    || !validIngredients(body.missingOptionalIngredients)
+    || !validIngredients(body.fridgeIngredients)
+    || (body.title?.length ?? 0) > 200
+    || (body.whyItFits?.length ?? 0) > 2000) {
+    return NextResponse.json({ error: "Invalid recipe idea." }, { status: 400 });
+  }
   const title = String(body.title || "").trim();
   if (!title) {
     return NextResponse.json(
@@ -71,7 +85,12 @@ export async function POST(request: NextRequest) {
   }
 
   const convex = getConvexClient();
-  const member = await convex.query(api.memberAuth.me, { token });
+  let member;
+  try {
+    member = await convex.query(api.memberAuth.me, { token });
+  } catch {
+    return NextResponse.json({ error: "Unable to verify your session. Please try again." }, { status: 503 });
+  }
   if (!member) {
     return NextResponse.json(
       { error: "Sign in to generate a recipe." },
@@ -149,6 +168,8 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const limited = await reserveMemberAi(convex, token, "recipe");
+    if (limited) return limited;
     const article = await generateArticleFromInput({
       mode: "keyword",
       primaryKeyword: title,
@@ -216,6 +237,11 @@ export async function POST(request: NextRequest) {
       : message.includes("Unauthorized") || message.includes("subscription")
         ? 403
         : 500;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({
+      error: status === 429
+        ? "You can generate up to 5 fridge recipes per day. Please try again later."
+        : status === 403 ? "Please sign in with an active membership."
+          : "Unable to generate this recipe. Please try again later.",
+    }, { status });
   }
 }

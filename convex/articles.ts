@@ -754,8 +754,9 @@ export const createFromMemberFridgeIdea = mutation({
       };
     }
 
+    const dayStart = Math.floor(nowMs / FRIDGE_IDEA_WINDOW_MS) * FRIDGE_IDEA_WINDOW_MS;
     const recent = (memberRow.fridgeIdeaGenerates || []).filter(
-      (ts) => nowMs - ts < FRIDGE_IDEA_WINDOW_MS,
+      (ts) => ts >= dayStart && ts <= nowMs,
     );
     if (recent.length >= FRIDGE_IDEA_DAILY_LIMIT) {
       throw new Error(

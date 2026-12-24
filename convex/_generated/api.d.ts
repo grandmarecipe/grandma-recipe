@@ -14,6 +14,7 @@ import type * as articles from "../articles.js";
 import type * as commentReply from "../commentReply.js";
 import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
+import type * as memberAi from "../memberAi.js";
 import type * as memberAuth from "../memberAuth.js";
 import type * as passwordUtils from "../passwordUtils.js";
 import type * as ratings from "../ratings.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   commentReply: typeof commentReply;
   comments: typeof comments;
   crons: typeof crons;
+  memberAi: typeof memberAi;
   memberAuth: typeof memberAuth;
   passwordUtils: typeof passwordUtils;
   ratings: typeof ratings;
@@ -68,4 +70,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

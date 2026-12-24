@@ -138,7 +138,7 @@ export default defineSchema({
       v.literal("active"),
       v.literal("canceled"),
     ),
-    /** Unix ms timestamps of fridge idea generates (trimmed to last day). */
+    /** Successful fridge idea saves, trimmed to the current UTC day. */
     fridgeIdeaGenerates: v.optional(v.array(v.number())),
     createdAt: v.string(),
     updatedAt: v.string(),

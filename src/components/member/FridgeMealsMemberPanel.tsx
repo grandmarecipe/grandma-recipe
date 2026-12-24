@@ -377,9 +377,9 @@ export function FridgeMealsMemberPanel() {
                 : "Included with membership"}
             </p>
             <ul className="mt-2 space-y-1.5 text-sm text-[#f6ebe0]">
-              <li>Photo ingredient reading</li>
+              <li>Up to 10 photo analyses per day</li>
               <li>Site recipe matches</li>
-              <li>Exclusive meal ideas</li>
+              <li>Up to 5 new recipes per day</li>
             </ul>
           </div>
         </div>

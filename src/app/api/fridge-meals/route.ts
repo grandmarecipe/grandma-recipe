@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getConvexClient } from "@/lib/convex";
 import { api } from "../../../../convex/_generated/api";
+import { reserveMemberAi } from "@/lib/member-ai-limit";
 import {
   analyzeFridgePhoto,
   loadFridgeCatalogForMember,
@@ -68,6 +69,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const catalog = await loadFridgeCatalogForMember(convex);
+    const limited = await reserveMemberAi(convex, token, "photo");
+    if (limited) return limited;
     const result = await analyzeFridgePhoto({
       imageBase64: parsed.imageBase64,
       mimeType: parsed.mimeType,

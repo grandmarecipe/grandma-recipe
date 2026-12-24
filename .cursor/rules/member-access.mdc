@@ -7,3 +7,4 @@ alwaysApply: true
 - Enforce access in server routes before catalog reads or paid AI calls; a client-side gate alone is insufficient. Keep the sign-in gate visible even while `FRIDGE_MEALS_FREE_FOR_ALL` is true.
 - Keep OpenAI keys server-only. Never return provider error bodies, tokens or keys in member-facing responses.
 - Do not change, cancel or delete member accounts based only on unusual names. Account identity and generation activity require evidence.
+- Reserve AI allowances atomically in Convex before paid calls: 10 photo analyses and 5 new recipes per member per UTC day. Count attempts even when the provider fails; reusing an existing recipe does not consume an allowance. Never use a client-supplied member ID as the limiter key.

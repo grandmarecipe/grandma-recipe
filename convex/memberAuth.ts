@@ -25,8 +25,9 @@ function normalizeEmail(email: string) {
 }
 
 function fridgeIdeaRemaining(generates: number[] | undefined, now = Date.now()) {
+  const dayStart = Math.floor(now / FRIDGE_IDEA_WINDOW_MS) * FRIDGE_IDEA_WINDOW_MS;
   const recent = (generates || []).filter(
-    (ts) => now - ts < FRIDGE_IDEA_WINDOW_MS,
+    (ts) => ts >= dayStart && ts <= now,
   );
   return Math.max(0, FRIDGE_IDEA_DAILY_LIMIT - recent.length);
 }
